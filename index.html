@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>热传导、热稳定性与熔点:声子·光子导热 · 热应力与抗热震 · 晶格能与熔点</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局:页头 + 8 个步骤;主画布(全宽);副画布 | 本步讲解(要点 + 推理链 + 试一试);控制;名词解释;原理与公式。 */
+:root{
+  --bg:#F1F1F5; --surface:#FFFFFF; --surface-2:#F5F5F9; --ink:#191A24; --muted:#5E6072; --line:#D8D9E3;
+  --accent:#4C3FB8; --accent-ink:#FFFFFF; --accent-soft:#E7E4FA;
+  --atom:#3B3D52; --pos:#E03131; --neg:#1C7ED6; --wave:#4C3FB8; --c1:#E8590C; --c2:#2B8A3E; --c3:#C2255C; --gap:#E03131;
+  --grid:rgba(25,26,36,.08); --tick:rgba(25,26,36,.45); --pill:rgba(255,255,255,.93); --canvas:#FBFBFD;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --f-num:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:0;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);max-width:86ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.tab small{font-size:11.5px;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:10px 14px 8px;flex-wrap:wrap}
+.panel-head b{font-size:14px;font-weight:650}
+.panel-head span{font-size:12px;color:var(--muted)}
+.cv{position:relative;width:100%;background:var(--canvas)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aBox{aspect-ratio:2.5/1;min-height:240px}
+#bBox{aspect-ratio:1.3/1}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lesson h3{margin:0;font-size:17px}
+.lesson p{margin:0;font-size:14.5px}
+.lesson ul,.lesson ol{margin:0;padding-left:20px;font-size:14px}
+.lesson li+li{margin-top:3px}
+.chain{border-left:3px solid var(--accent);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.chain .q{font-family:"Times New Roman",Times,serif;font-size:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;overflow-x:auto;white-space:nowrap}
+.chain .q small{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-left:8px}
+.try{background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.try b{color:var(--accent)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;align-items:end}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.field label{font-size:13.5px}
+.field output{font-family:var(--f-num);font-size:13px;font-weight:600}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.read{font-family:var(--f-num);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.term{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface-2);font-size:13.5px}
+.gloss div b{display:block;color:var(--accent);margin-bottom:2px}
+details.theory{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.theory>summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.theory>summary::-webkit-details-marker{display:none}
+details.theory>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.theory[open]>summary::before{transform:rotate(45deg)}
+details.theory>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tb{padding:0 16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.tb h3{font-size:15px;margin:0 0 6px}
+.tb p{margin:0 0 8px}
+.eq{font-family:"Times New Roman",Times,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){.pair,.tb{grid-template-columns:minmax(0,1fr)} #aBox{aspect-ratio:1.6/1} .tab{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<style>
+.ctab{border-collapse:collapse;font-size:12.5px;width:100%;margin:6px 0}
+.ctab th,.ctab td{border:1px solid var(--line);padding:2px 6px;text-align:center}
+.ctab th{background:var(--surface-2);color:var(--muted);font-weight:600}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">无机材料物理性能 · 关振铎 第4章 4.3 热传导 · 4.4 热稳定性 · 4.5.1–4.5.3 熔融与分解 · 交互演示</p>
+      <h1>热是怎么走的、材料怎么被“烫裂”、又为什么熔化</h1>
+      <p class="lede">先看热量在固体里怎样传:<b>声子</b>(晶格振动的量子)和<b>光子</b>(高温热辐射)都像气体分子一样靠“平均自由程”搬运能量,λ = ⅓C·v·l;温度、晶粒、缺陷、成分、气孔通过改变 l 和 C 来改变 λ。再看<b>热应力</b>:温度不均或受约束就产生内应力,超过强度就开裂,于是有了热应力断裂因子 R、R′、R‴ 和热应力损伤因子;最后是熔点——它由结合力(晶格能)决定,以及间隙相、升华与分解。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="步骤" id="tabs"></div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><b id="aTitle"></b><span id="aSub"></span></div>
+    <div class="cv" id="aBox"><canvas id="cvA"></canvas></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <div class="panel-head"><b id="bTitle"></b><span id="bSub"></span></div>
+      <div class="cv" id="bBox"><canvas id="cvB"></canvas></div>
+    </div>
+    <div class="card lesson" id="lesson"></div>
+  </section>
+
+  <section class="card">
+    <h2>控制</h2>
+    <div class="ctl" id="ctl"></div>
+    <div class="btns" id="btns"></div>
+    <div class="read" id="read" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>名词解释(正文里带虚线下划线的词可以点开)</h2>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <details class="theory">
+    <summary>本页公式汇总<span>导热 · 热应力 · 抗热震 · 晶格能</span></summary>
+    <div class="tb">
+      <section><h3>热传导</h3><div class="eq">傅里叶定律:ΔQ = −λ (dT/dx) ΔS Δt(稳态);不稳态:∂T/∂t = (λ/ρCp) ∂²T/∂x²
+声子:λ = ⅓ C v l;光子:λ_r = (16/3) σ n² T³ l_r
+复相(分散相 V_d):λ = λ_c [1 + 2V_d(1 − λ_c/λ_d)/(2λ_c/λ_d + 1)] / [1 − V_d(1 − λ_c/λ_d)/(2λ_c/λ_d + 1)]
+含气孔(λ_d ≈ 0):λ = λ_s (1 − V_p)/(1 + V_p/2)</div></section>
+      <section><h3>热应力</h3><div class="eq">受刚性约束:σ = −E α ΔT
+无限大薄板骤冷:σ_x = σ_z = −E α ΔT/(1 − μ);ΔT_max = σ_f(1 − μ)/(αE)
+R = σ_f(1 − μ)/(αE),R′ = λR,R‴ = λσ_f(1 − μ)/(αEρCp)
+有限传热:σ*_max ≈ 0.31 Bi(Bi 小),Bi = r_m h/λ;ΔT_max ≈ R/σ*_max
+最大冷却速率:|dT/dt|_max = 3R‴/r_m²</div></section>
+      <section><h3>热应力损伤</h3><div class="eq">R⁗ = E/[σ_f²(1 − μ)],R⁗′ = E·2γ_eff/[σ_f²(1 − μ)]
+Hasselman 裂纹安定性因子 R_st = [γ_eff/(α²E₀)]^(1/2)</div></section>
+      <section><h3>熔点与晶格能</h3><div class="eq">离子晶体结合能:U = N A z₁z₂ e²/(4πε₀r₀) · (1 − 1/n)(玻恩–朗德)
+间隙相:r_X/r_M &lt; 0.41 四面体;0.41–0.597 八面体;&gt; 0.597 复杂填隙</div></section>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, PI = Math.PI, R = 8.314, SIG = 5.67e-8;
+const GL = {
+  '热传导': '固体一端温度较高时热量自发传向低温端的现象。',
+  '热导率': 'λ,单位温度梯度下单位时间通过单位垂直面积的热量,单位 W/(m·K)。',
+  '傅里叶定律': 'ΔQ = −λ(dT/dx)ΔSΔt,只适用于稳定传热(各处温度不随时间变化)。',
+  '稳定传热': '传热过程中各处温度不随时间变化,热流 ΔQ/Δt 为常数。',
+  '不稳定传热': '各处温度随时间变化的传热过程,如无热交换的物体温度梯度逐渐趋于零。',
+  '导温系数': 'a = λ/(ρCp),也称热扩散率,表征材料温度变化时内部各部分温度趋于均匀的能力。',
+  '声子': '格波(晶格振动)的量子,能量 ħω;把格波传播看成声子运动,散射看成声子碰撞。',
+  '平均自由程': '声子或光子相邻两次碰撞之间走过的平均距离 l;低温上限为晶粒线度,高温下限为几个晶格间距。',
+  '声子-声子碰撞': '晶格热振动非线性(非谐性)使格波间耦合产生的碰撞,是理想晶体热阻的主要来源。',
+  '光子导热': '高温下固体辐射的热射线(0.4–40 μm)在介质内被吸收再辐射的传热,λ_r = (16/3)σn²T³l_r,随 T³ 增大。',
+  '热辐射': '物体因分子、原子、电子运动状态改变而辐射电磁波,辐射能量正比于温度的四次方。',
+  '固溶体': '溶质原子溶入基质晶格形成的均匀固相;质量、半径差越大,声子散射越强,热导率降低越多。',
+  '热应力': '由热膨胀或收缩不能自由进行(外约束、温度梯度、各相 α 不同)引起的内应力。',
+  '热稳定性': '材料承受温度急剧变化而不破坏的能力,又称抗热震性。',
+  '热冲击断裂': '热应力超过强度引起的瞬时断裂;抵抗它的性能叫抗热冲击断裂性能。',
+  '热冲击损伤': '在热冲击循环作用下表面开裂、剥落并不断发展最终碎裂;抵抗它的性能叫抗热冲击损伤性能。',
+  '毕奥模数': 'Bi = r_m h/λ,r_m 为半厚,h 为表面传热系数;Bi 越大越接近理想骤冷,对热稳定性越不利。',
+  '表面传热系数': 'h,材料表面温度比环境高 1 K 时单位面积单位时间带走的热量,W/(m²·K);水淬 4000–41000,静止空气很小。',
+  '第一热应力因子': 'R = σ_f(1 − μ)/(αE),理想骤冷下材料所能承受的最大温差;单位 ℃。',
+  '第二热应力因子': 'R′ = λR,考虑散热(有限传热)后表征热稳定性的因子,单位 W/m。',
+  '第三热应力因子': 'R‴ = λσ_f(1 − μ)/(αEρCp),决定材料允许的最大冷却(加热)速率,单位 m²·K/s。',
+  '热应力裂纹安定性因子': 'Hasselman 提出的 R_st,表征热应力下裂纹是否易于扩展,大则不易扩展。',
+  '熔点': '一个大气压下晶体从固态变为液态的温度,只有晶体才有确定的熔点;玻璃和多相陶瓷无确定熔点。',
+  '晶格能': '使一摩尔晶体中的质点转变为气态所需的能量(结合能);同结构类型中,离子电价越高、间距越小,晶格能越大、熔点越高。',
+  '间隙相': '金属原子密堆积、非金属 C、N、B 填入其空隙形成的化合物,熔点和硬度高,保留金属光泽和导电性。',
+  '升华': '固体不经液态直接变为气态;三相点蒸气压高于常压的材料(如石墨)常压下只能升华。'
+};
+$('gloss').innerHTML = Object.entries(GL).map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(el) { const t = el.dataset.t; tip.innerHTML = `<b>${t}</b><br>${GL[t] || ''}`; tip.hidden = false; const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = Math.min(window.innerWidth - tw - 12, Math.max(12, r.left)); let y = r.bottom + 6; if (y + th > window.innerHeight - 8) y = r.top - th - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tipFor = el; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { const el = e.target.closest('.term'); if (el && tipFor === el) { tip.hidden = true; tipFor = null; } });
+document.addEventListener('click', e => { const el = e.target.closest('.term'); if (el) { if (tipFor === el && !tip.hidden) { tip.hidden = true; tipFor = null; } else showTip(el); } else if (!e.target.closest('.tip')) { tip.hidden = true; tipFor = null; } });
+
+const T = (w, l) => `<span class="term" data-t="${w}">${l || w}</span>`;
+/* ================= 画布工具 ================= */
+let C = {};
+const VARS = ['bg','surface','surface-2','ink','muted','line','accent','atom','pos','neg','wave','c1','c2','c3','gap','grid','tick','pill','canvas','f-ui','f-num'];
+function readColors() { const cs = getComputedStyle(document.documentElement); VARS.forEach(v => C[v] = cs.getPropertyValue('--' + v).trim()); }
+const cvs = {}; let dpr = 1;
+function setup(id) { const c = $(id); cvs[id] = { c, g: c.getContext('2d'), w: 0, h: 0 }; new ResizeObserver(() => { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(cvs[id], { w: r.width, h: r.height }); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }).observe(c.parentElement); }
+['cvA', 'cvB'].forEach(setup);
+function begin(id) { const o = cvs[id]; o.g.setTransform(dpr, 0, 0, dpr, 0, 0); o.g.clearRect(0, 0, o.w, o.h); return o; }
+function arrow(g, x1, y1, x2, y2, col, lw = 2.2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * .45);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hs * .8, y2 - Math.sin(a) * hs * .8); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .45) * hs, y2 - Math.sin(a - .45) * hs); g.lineTo(x2 - Math.cos(a + .45) * hs, y2 - Math.sin(a + .45) * hs); g.closePath(); g.fill();
+}
+function pill(g, txt, x, y, col, align = 'center', size = 12) {
+  g.font = `600 ${size}px ${C['f-ui']}`; const tw = g.measureText(txt).width + 10, h = size + 7;
+  const x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.fillStyle = C.pill; g.beginPath(); g.roundRect ? g.roundRect(x0, y - h / 2, tw, h, 4) : g.rect(x0, y - h / 2, tw, h); g.fill();
+  g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x0 + 5, y + .5);
+}
+function txt(g, s, x, y, col, size = 12, align = 'center', base = 'middle', weight = 500) { g.font = `${weight} ${size}px ${C['f-ui']}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+// 通用坐标系
+function axes(g, W, H, o) {
+  const { x0, x1, y0, y1, L = 46, R = 14, T = 14, B = 30, xl = '', yl = '', xt = null } = o;
+  const pw = W - L - R, ph = H - T - B, X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + ph - (y - y0) / (y1 - y0) * ph;
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.font = `10.5px ${C['f-num']}`; g.fillStyle = C.muted;
+  const ys = niceStep((y1 - y0) / 5); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.fillText(+y.toFixed(2) + '', L - 5, Y(y)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  if (xt) xt.forEach(([v, s]) => { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.fillText(s, X(v), T + ph + 5); });
+  else { const xs = niceStep((x1 - x0) / 6); for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(+x.toFixed(2) + '', X(x), T + ph + 5); } }
+  g.strokeStyle = C.tick; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
+  g.fillStyle = C.muted; g.font = `11px ${C['f-ui']}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(yl, L + 5, T + 2);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(xl, L + pw - 4, T + ph - 3);
+  return { X, Y, L, T, pw, ph };
+}
+function curve(g, fn, a, b, X, Y, col, lw = 2, dash = [], n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = fn(x); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]); }
+
+
+const P = { t: 0, lam1: 10, rc1: 3, md1: 0, ph2: 1.5, gr2: 2, lr3: 0, n3: 1.7, T3: 1200, gr4: 3, lr4: -0.3, gg5: 8, phi5: 0.5, lr5: 0.7, x6: 0.05, mm6: 0.5, T6: 400, v7: 0.5, p7: 0.2, d7: 0.3, T7: 1000, e7: 0.9, sh7: 0, lb8: 1, dT8: 300, E8: 380, al8: 8, nu8: 0.25, sf8: 300, m9: 0, lr9: 1, m10: 5, r10: 5, rate10: 0.05, dc11: 300, dr11: 0.4, k11: 1.8, p11: 0.1, c12: 1, rm12: 1, me13: 0, nm13: 1, cycle: 0 };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f1 = v => (+v).toFixed(1), f2 = v => (+v).toFixed(2), f3 = v => (+v).toFixed(3), f0 = v => (+v).toFixed(0);
+const g0 = document.createElement('canvas').getContext('2d');
+function alpha(col, a) { g0.fillStyle = col; const c = g0.fillStyle; if (c[0] === '#') { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return c.replace(/rgba?\(([^)]*)\)/, (m, s) => `rgba(${s.split(',').slice(0, 3).join(',')},${a})`); }
+function dot(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+function ln(g, x1, y1, x2, y2, col, lw = 1.5, dash = []) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function poly(g, pts, col, lw = 1.5, close = false, fill = null, dash = []) { if (!pts.length) return; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (col) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.stroke(); g.setLineDash([]); } }
+function bars(g, x0, y0, W, H, items, unit, title, mx0) { const n = items.length, mx = (mx0 || Math.max(1e-9, ...items.map(it => Math.abs(it[1])))) * 1.2, bw = W / n * 0.5, zy = y0 + H / 2;
+  if (title) txt(g, title, x0 + W / 2, y0 - 6, C.muted, 12, 'center', 'bottom', 600); ln(g, x0, zy, x0 + W, zy, C.line, 1);
+  items.forEach(([lb, v, col], i) => { const cx = x0 + W / n * (i + 0.5), h = v / mx * H / 2; g.fillStyle = col; g.fillRect(cx - bw / 2, zy - Math.max(0, h), bw, Math.abs(h)); txt(g, lb, cx, y0 + H + 6, C.ink, 11.5, 'center', 'top', 600); txt(g, v.toFixed(Math.abs(v) < 10 ? 2 : 1) + (unit || ''), cx, h >= 0 ? zy - h - 3 : zy - h + 3, col, 11.5, 'center', h >= 0 ? 'bottom' : 'top', 700); }); }
+function heat(v) { v = clamp(v, 0, 1); const r = Math.round(60 + 195 * v), b = Math.round(220 - 190 * v), gg = Math.round(90 + 70 * (1 - Math.abs(v - 0.5) * 2)); return `rgb(${r},${gg},${b})`; }
+/* ---- 物理函数 ---- */
+function dInt(x) { const f = t => { if (t < 1e-6) return t * t; const e = Math.expm1(t); return Math.pow(t, 4) * (e + 1) / (e * e); }; x = Math.min(x, 80); const n = 60, h = x / n; let s = f(0) + f(x); for (let i = 1; i < n; i++) s += f(i * h) * (i % 2 ? 4 : 2); return s * h / 3; }
+const cvD = (Tk, th) => Tk <= 0 ? 0 : 9 * R * Math.pow(Tk / th, 3) * dInt(th / Tk);
+const AL = { th: 923, nat: 1.95e5, v: 7000, lmin: 5e-10, K: 1.78e6 };
+function lPh(Tk, Lg) { const l = 1 / (1 / Lg + AL.K * Tk * Math.exp(-AL.th / (2.5 * Tk))); return Math.max(AL.lmin, l); }
+function lamC(Tk, Lg) { return cvD(Tk, AL.th) * AL.nat * AL.v * lPh(Tk, Lg) / 3; }
+const lamR = (Tk, n, lr) => 16 / 3 * SIG * n * n * Math.pow(Tk, 3) * lr;
+const GLS = { th: 470, nat: 1.1e5, v: 4000 };
+const lamG = (Tk, lg) => cvD(Tk, GLS.th) * GLS.nat * GLS.v * lg / 3;
+/* 骤冷平板有限差分(半厚,x∈[0,1],x=0 对称,x=1 对流) */
+const NN = 60;
+function slabStep(th, Bi, dF) { const dx = 1 / NN, a = dF / (dx * dx), n = th.length, o = th.slice(); o[0] = th[0] + 2 * a * (th[1] - th[0]); for (let i = 1; i < n - 1; i++) o[i] = th[i] + a * (th[i + 1] - 2 * th[i] + th[i - 1]); o[n - 1] = th[n - 1] + 2 * a * (th[n - 2] - th[n - 1] - dx * Bi * th[n - 1]); return o; }
+const sStar = th => { let s = 0; for (let i = 0; i < th.length; i++) s += th[i]; return s / th.length - th[th.length - 1]; };
+const PK = {};
+function peakStar(Bi) { const key = Bi.toFixed(4); if (PK[key] !== undefined) return PK[key]; let th = new Array(NN + 1).fill(1), pk = 0; const dF = Bi < 1 ? 1e-4 : 3e-5, tmax = Bi < 0.1 ? 40 : (Bi < 1 ? 6 : 1.5), st = Math.round(tmax / dF); for (let k = 0; k < st; k++) { th = slabStep(th, Bi, dF); if (k % 5 == 0) { const s = sStar(th); if (s > pk) pk = s; } } PK[key] = pk; return pk; }
+function peakInterp(Bi) { const x = Math.log10(clamp(Bi, 0.01, 300)), xs = []; for (let e = -2; e <= 2.5; e += 0.5) xs.push(e); let i = Math.min(xs.length - 2, Math.max(0, Math.floor((x + 2) / 0.5))); const a = peakStar(Math.pow(10, xs[i])), b = peakStar(Math.pow(10, xs[i + 1])); return a + (b - a) * (x - xs[i]) / 0.5; }
+const STEPS = [];
+
+/* ===================== ① 傅里叶定律 ===================== */
+STEPS.push({ tab: ['① 热传导与傅里叶定律', '稳态 vs 不稳态'], aT: '一根杆的温度分布随时间演化', aS: '颜色 = 温度(热红冷蓝),曲线 = T(x);稳态时温度线性,不稳态时热端降、冷端升直至均匀', bT: '通过截面的热流 q = −λ dT/dx', bS: '三根柱 = 杆左、中、右处的热流密度;稳态下处处相等,不稳态时随位置而变',
+  enter() { P.lam1 = 10; P.rc1 = 3; this.reset(); syncCtl(); },
+  reset() { this.Tn = []; for (let i = 0; i <= 40; i++) this.Tn.push(P.md1 ? (i < 20 ? 1 : 0) : 0.5); if (!P.md1) { this.Tn[0] = 1; this.Tn[40] = 0; this.fix = true; } else this.fix = false; this.Fo = 0; },
+  tick(dt) { if (!this.Tn || this.md !== P.md1) { this.md = P.md1; this.reset(); } const a = P.lam1 / (P.rc1 * 1e6) * 1e6, rate = clamp(a * 0.03, 0.003, 1.2), dF = 2.5e-4, steps = Math.min(400, Math.round(dt * rate / dF)), n = this.Tn.length, al = dF * 1600; for (let k = 0; k < steps; k++) { const o = this.Tn.slice(); for (let i = 1; i < n - 1; i++) o[i] = this.Tn[i] + al * (this.Tn[i + 1] - 2 * this.Tn[i] + this.Tn[i - 1]); if (this.fix) { o[0] = 1; o[n - 1] = 0; } else { o[0] = o[0] = this.Tn[0] + 2 * al * (this.Tn[1] - this.Tn[0]); o[n - 1] = this.Tn[n - 1] + 2 * al * (this.Tn[n - 2] - this.Tn[n - 1]); } this.Tn = o; this.Fo += dF; } },
+  ctl: [['lam1', '热导率 λ / (W/(m·K))', 0.2, 100, 0.2, f1], ['rc1', '体积热容 ρCp / (MJ/(m³·K))', 1, 5, 0.1, f1], ['md1', '边界条件', 0, 1, 1, v => v ? '绝热(不稳态弛豫)' : '两端恒温(趋向稳态)']],
+  btn: [['重置', () => STEPS[0].reset()]],
+  lesson() { const a = P.lam1 / (P.rc1 * 1e6); return `<h3>① ${T('热传导')}与${T('傅里叶定律')}(4.3.1)</h3>
+<p>固体一端温度比另一端高时,热量从热端自发传向冷端,这就是热传导。设垂直于 x 轴的截面积 S,沿 x 方向温度变化率 dT/dx,Δt 时间沿 x 正方向通过 ΔS 的热量为 ΔQ,实验表明各向同性物质在${T('稳定传热')}状态下:</p>
+<div class="eq">ΔQ = −λ (dT/dx) ΔS Δt  (4.44)   λ 称${T('热导率')}(导热系数),负号表示热流沿温度梯度下降的方向</div>
+<p>所以 λ = 单位温度梯度下、单位时间通过单位垂直面积的热量,单位 W/(m·K)。式 (4.44) 就是傅里叶定律,只适用于稳定传热:各处温度不随时间变化,ΔQ/Δt 为常数(切换到“两端恒温”看温度最后变成直线)。</p>
+<p>物体内各处温度随时间变化的传热是${T('不稳定传热')}。典型例子:与外界无热交换的物体,内部温度梯度逐渐消失,热端降温、冷端升温,最终趋于平衡(切换“绝热”)。此时单位面积上温度的变化率:</p>
+<div class="eq">∂T/∂t = (λ/ρCp) ∂²T/∂x²  (4.45)   ρ 密度,Cp 比定压热容;a = λ/(ρCp) 称${T('导温系数')}</div>
+<div class="eq">当前 λ = ${f1(P.lam1)} W/(m·K),ρCp = ${f1(P.rc1)} MJ/(m³K) → a = ${(a * 1e6).toFixed(2)} × 10⁻⁶ m²/s;弛豫特征时间(L = 10 cm)τ ≈ L²/a = ${(0.01 / a).toFixed(0)} s</div>
+<p>λ 越大(或 ρCp 越小)温度越快均匀——这也是后面热稳定性中导温系数起作用的原因。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, Tn = this.Tn || [], n = Tn.length, x0 = 40, x1 = W - 40, cw = (x1 - x0) / (n || 1), y0 = 40, hh = 70;
+    Tn.forEach((v, i) => { g.fillStyle = heat(v); g.fillRect(x0 + i * cw, y0, cw + 0.8, hh); }); g.strokeStyle = C.ink; g.lineWidth = 1.4; g.strokeRect(x0, y0, x1 - x0, hh);
+    const ax = axes(g, W, H - 120, { x0: 0, x1: 1, y0: 0, y1: 1.05, xl: '位置 x / L', yl: '相对温度', T: 150 }); g.save(); g.translate(0, 120); const ax2 = axes(g, W, H - 120, { x0: 0, x1: 1, y0: 0, y1: 1.05, xl: '位置 x / L', yl: '相对温度', T: 20 }); poly(g, Tn.map((v, i) => [ax2.X(i / (n - 1)), ax2.Y(v)]), C.gap, 3); if (P.md1 === 0) ln(g, ax2.X(0), ax2.Y(1), ax2.X(1), ax2.Y(0), C.muted, 1.5, [5, 3]); g.restore();
+    txt(g, '热端', x0 + 4, y0 - 8, '#C0392B', 12, 'left', 'bottom', 700); txt(g, '冷端', x1 - 4, y0 - 8, '#2F6FB3', 12, 'right', 'bottom', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, Tn = this.Tn || [], n = Tn.length, q = i => n > 2 ? -(Tn[Math.min(n - 1, i + 1)] - Tn[Math.max(0, i - 1)]) / 2 * 40 : 0, items = [['左(x=0.1)', q(4), C.accent], ['中(x=0.5)', q(20), C.c2], ['右(x=0.9)', q(36), C.c3]]; bars(g, 50, 50, W - 100, H - 100, items, '', 'q ∝ −λ dT/dx(相对)', 20); txt(g, P.md1 ? '不稳态:各处热流不同' : '稳态:各处热流相等', W / 2, H - 6, C.gap, 13, 'center', 'bottom', 700); }
+});
+
+/* ===================== ② 声子导热 ===================== */
+STEPS.push({ tab: ['② 声子导热', 'λ = ⅓ C v l'], aT: '声子从热壁(左)出发、被散射的无规行走:右壁收到的声子数 ∝ 热流', aS: '蓝点 = 声子;红 = 热壁;绿 = 冷壁;平均自由程越短,到达冷壁越少(扩散变慢)', bT: '各种散射机制决定的有效自由程', bS: '1/l = 1/l_声子–声子 + 1/L_晶粒 + 1/l_缺陷;柱 = 各项散射贡献,最大的一项决定 l',
+  enter() { P.ph2 = 1.5; P.gr2 = 2; this.ws = null; this.arr = 0; this.tm = 0; syncCtl(); },
+  tick(dt) { const lbox = 0.02 + 0.98 * Math.min(1, 1 / (1 / Math.pow(10, P.ph2) * 1 + 1 / Math.pow(10, P.gr2 - 2) + 0.05)) * 0.0 ; const lph = Math.pow(10, P.ph2), lg = Math.pow(10, P.gr2), leff = 1 / (1 / lph + 1 / lg + 1 / 5000), lf = clamp(leff / 300, 0.012, 1.5);
+    if (this.lastL !== lf) { this.lastL = lf; this.arr = 0; this.tm = 0; } if (!this.ws) { this.ws = []; for (let i = 0; i < 90; i++) this.ws.push({ x: Math.random() * 0.05, y: Math.random(), a: Math.random() * TAU }); }
+    const v = 0.7, n = Math.max(1, Math.round(dt / 0.01)); for (let s = 0; s < n; s++) { const hh = 0.01 * v; this.ws.forEach(w => { w.x += Math.cos(w.a) * hh; w.y += Math.sin(w.a) * hh; if (w.y < 0) { w.y = -w.y; w.a = -w.a; } if (w.y > 1) { w.y = 2 - w.y; w.a = -w.a; } if (Math.random() < hh / lf) w.a = Math.random() * TAU; if (w.x < 0) { w.x = 0.001; w.a = Math.random() * PI - PI / 2; } if (w.x > 1) { this.arr++; w.x = 0.001; w.y = Math.random(); w.a = Math.random() * PI - PI / 2; } }); this.tm += 0.01; } },
+  ctl: [['ph2', '声子–声子自由程 lg(l/nm)', 0, 3.5, 0.05, v => Math.pow(10, v).toFixed(0) + ' nm'], ['gr2', '晶粒线度 lg(L/nm)', 1, 6, 0.1, v => Math.pow(10, v) >= 1000 ? (Math.pow(10, v) / 1000).toFixed(1) + ' μm' : Math.pow(10, v).toFixed(0) + ' nm']],
+  lesson() { const lph = Math.pow(10, P.ph2), lg = Math.pow(10, P.gr2), ld = 5000, leff = 1 / (1 / lph + 1 / lg + 1 / ld), C300 = cvD(300, AL.th) * AL.nat, lam = C300 * AL.v * leff * 1e-9 / 3;
+    return `<h3>② 声子导热(4.3.2)</h3>
+<p>固体中质点只能在平衡位置附近振动,不能像气体分子那样靠直接碰撞传热;导热主要靠<b>晶格振动的格波</b>和<b>自由电子</b>。金属有大量轻的自由电子,所以 λ 大,晶格振动贡献次要;非金属晶体自由电子很少,晶格振动是主要导热机制:较热质点振动强烈,通过相互作用带动邻近较冷质点,热量由此传递。</p>
+<p>低温时光频支格波能量很弱,主要是声频支起作用。把声频支格波看成弹性波,量子称为${T('声子')}(能量 ħω)。热传导就可以看作<b>声子的运动与碰撞</b>,热量的传输类似气体热传导:</p>
+<div class="eq">λ = ⅓ C v l  (4.46)   C 声子体积热容,v 声子平均速度(只与密度和弹性有关),l 声子${T('平均自由程')}
+一般形式 λ = ⅓ ∫ C(ω) v l(ω) dω  (4.47)</div>
+<p>完全线性(简谐)的晶体,声子间互不干扰、没有碰撞,热阻为零(仅边界影响)。实际晶格热振动是非线性的,声子间要碰撞(${T('声子-声子碰撞')}),格波相互作用越强、碰撞越多,l 越小,λ 越低——声子间碰撞散射是晶格热阻的主要来源。此外缺陷、杂质、晶粒界面也散射格波,等效于缩短 l。l 还与频率有关:长波(低频)绕过缺陷容易,l 大。与温度有关:温度升高,碰撞增多,l 减小,但有下限——高温下最小自由程等于几个晶格间距;低温下最长的自由程可达晶粒尺度。</p>
+<div class="eq">当前:l_声子–声子 = ${lph.toFixed(0)} nm,晶粒 ${lg.toFixed(0)} nm,缺陷 ${ld} nm → 有效 l = ${leff.toFixed(1)} nm;
+Al₂O₃ 300 K(C = ${(C300 / 1e6).toFixed(2)} MJ/(m³K),v = ${AL.v} m/s)→ λ ≈ ⅓Cvl = ${lam.toFixed(1)} W/(m·K)
+左图模拟:到达冷壁的计数率 ∝ 自由程(l 减半,计数减少)。模型常数取值是示意量级。</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, x0 = 30, x1 = W - 30, y0 = 36, y1 = H - 36, sx = x => x0 + x * (x1 - x0), sy = y => y0 + y * (y1 - y0); g.fillStyle = alpha('#C0392B', 0.18); g.fillRect(x0 - 14, y0, 14, y1 - y0); g.fillStyle = alpha('#2B8A3E', 0.18); g.fillRect(x1, y0, 14, y1 - y0); g.strokeStyle = C.muted; g.lineWidth = 1.2; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    (this.ws || []).forEach(w => dot(g, sx(clamp(w.x, 0, 1)), sy(w.y), 3.4, alpha(C.accent, 0.8))); txt(g, '热壁', x0 - 8, y0 - 8, '#C0392B', 12.5, 'center', 'bottom', 700); txt(g, '冷壁', x1 + 8, y0 - 8, '#2B8A3E', 12.5, 'center', 'bottom', 700); const rate = this.tm > 0.2 ? this.arr / this.tm : 0; txt(g, `到达冷壁计数率 ≈ ${rate.toFixed(0)}`, W / 2, H - 12, C.gap, 13.5, 'center', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, lph = Math.pow(10, P.ph2), lg = Math.pow(10, P.gr2), ld = 5000, leff = 1 / (1 / lph + 1 / lg + 1 / ld), it = [['声子–声子', 1 / lph, C.accent], ['晶界', 1 / lg, C.c2], ['缺陷杂质', 1 / ld, C.c3], ['总 = 1/l', 1 / leff, C.gap]]; bars(g, 50, 50, W - 100, H - 110, it, '', '散射率 1/l / nm⁻¹', Math.max(...it.map(x => x[1]))); txt(g, `l = ${leff.toFixed(1)} nm`, W / 2, H - 10, C.gap, 14, 'center', 'bottom', 700); }
+});
+
+/* ===================== ③ 光子导热 ===================== */
+STEPS.push({ tab: ['③ 光子导热', 'T³ 项 · 透明度'], aT: '总热导率 = 声子项 + 光子项', aS: '蓝 = 声子(随 T 增大而下降);红 = 光子 ∝ T³ l_r;紫 = 总和;光子自由程越大(透明单晶、玻璃),高温上翘越明显', bT: '光子自由程 l_r 对光子导热的影响', bS: '固定温度,横轴 lg l_r:l_r = 0 的不透明材料光子导热可忽略;多晶陶瓷因气孔、晶界散射 l_r 小',
+  enter() { P.lr3 = 0; P.n3 = 1.7; P.T3 = 1200; syncCtl(); },
+  ctl: [['lr3', '光子自由程 lg(l_r / mm)', -2, 2, 0.05, v => Math.pow(10, v).toFixed(2) + ' mm'], ['n3', '折射率 n', 1.3, 2.5, 0.01, f2], ['T3', '温度 T / K', 300, 2200, 20, v => v]],
+  lesson() { const lr = Math.pow(10, P.lr3) * 1e-3, lrT = lamR(P.T3, P.n3, lr), lph = lamC(P.T3, 1e-3); return `<h3>③ ${T('光子导热')}(4.3.2 后半)</h3>
+<p>固体中分子、原子、电子的振动、转动状态改变会辐射频率较高的电磁波,覆盖较宽频谱,其中效应较强的是波长 0.4–40 μm 的可见光与部分近红外,称为热射线;其传播和光在介质中类似(散射、衍射、吸收、反射、折射),所以可以看作<b>光子在介质中传播的导热</b>。温度不太高时辐射能微弱可忽略;高温时显著,因为${T('热辐射')}能量 ∝ T⁴:单位容积黑体辐射能 E_T = 4n³σT⁴/c(σ = 5.67 × 10⁻⁸ W/(m²K⁴),n 折射率,c 光速)。辐射“热容” C_R = ∂E/∂T = 16n³σT³/c;光速在介质中 v = c/n,代入 (4.46):</p>
+<div class="eq">λ_r = (16/3) σ n² T³ l_r  (4.50)   l_r 光子的平均自由程;实际上 C_R、l_r 都依赖频率,更一般的是 (4.47) 形式</div>
+<p>定性解释:任何温度下物体既辐射又吸收射线;稳态时每个体积元辐射能 = 吸收能。有温度梯度时高温体积元辐射多吸收少,低温的相反,能量从高温处传向低温处;λ_r 描述这种能量传递能力,主要取决于辐射传播过程中光子平均自由程 l_r:</p>
+<div class="chain"><div>辐射线可自由透过的介质:热阻小,l_r 大。单晶和玻璃对辐射线比较透明,在 773–1273 K 辐射传热就很明显。</div><div>不能透过的介质 l_r → 0,辐射传热可忽略。大多数烧结陶瓷对辐射线半透明或透明度很差(散射强),l_r 比单晶和玻璃小得多(小 1–3 个数量级),只有在约 1773 K 以上辐射传热才明显(陶瓷此时呈半透明亮红色)。</div></div>
+<div class="eq">当前 T = ${P.T3} K,n = ${f2(P.n3)},l_r = ${(lr * 1e3).toFixed(2)} mm:λ_r = ${lrT.toFixed(2)} W/(m·K);对比声子项 ≈ ${lph.toFixed(1)}(Al₂O₃ 多晶示意)</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, lr = Math.pow(10, P.lr3) * 1e-3, ax = axes(g, W, H, { x0: 300, x1: 2200, y0: 0, y1: 40, xl: 'T / K', yl: 'λ / (W/(m·K))' });
+    curve(g, t => lamC(t, 1e-3), 300, 2200, ax.X, ax.Y, C.accent, 2.6, [], 80); curve(g, t => lamR(t, P.n3, lr), 300, 2200, ax.X, ax.Y, C.gap, 2.6, [], 60); curve(g, t => lamC(t, 1e-3) + lamR(t, P.n3, lr), 300, 2200, ax.X, ax.Y, C.c2, 3, [], 80); txt(g, '声子', ax.X(500), ax.Y(lamC(500, 1e-3)) - 12, C.accent, 12.5, 'center', 'middle', 700); txt(g, '光子', ax.X(1900), ax.Y(Math.min(39, lamR(1900, P.n3, lr))) + 14, C.gap, 12.5, 'center', 'middle', 700); txt(g, '总和', ax.X(2150), ax.Y(Math.min(39, lamC(2150, 1e-3) + lamR(2150, P.n3, lr))) - 10, C.c2, 12.5, 'center', 'middle', 700); dot(g, ax.X(P.T3), ax.Y(Math.min(39, lamC(P.T3, 1e-3) + lamR(P.T3, P.n3, lr))), 6, C.ink); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: -2, x1: 2, y0: -2, y1: 2.5, xl: 'lg(l_r / mm)', yl: 'lg λ_r / (W/(m·K))' }); curve(g, x => Math.log10(Math.max(1e-6, lamR(P.T3, P.n3, Math.pow(10, x) * 1e-3))), -2, 2, ax.X, ax.Y, C.gap, 2.8); const lp = Math.log10(lamC(P.T3, 1e-3)); ln(g, ax.X(-2), ax.Y(lp), ax.X(2), ax.Y(lp), C.accent, 1.6, [5, 3]); txt(g, '声子项', ax.X(1.95), ax.Y(lp) - 8, C.accent, 12, 'right'); dot(g, ax.X(P.lr3), ax.Y(Math.log10(Math.max(1e-6, lamR(P.T3, P.n3, Math.pow(10, P.lr3) * 1e-3)))), 6, C.ink); txt(g, '烧结陶瓷', ax.X(-1.5), ax.Y(-1), C.muted, 12, 'left'); txt(g, '单晶 / 玻璃', ax.X(1.9), ax.Y(1.8), C.muted, 12, 'right'); }
+});
+
+/* ===================== ④ 晶体热导率-温度 ===================== */
+STEPS.push({ tab: ['④ 热导率随温度(晶体)', '低温峰 · 高温下降'], aT: 'Al₂O₃ 型晶体热导率 λ(T)(声子模型 + 辐射项)', aS: '低温 λ ∝ C ∝ T³(l 受晶粒限制);约 40 K 出现峰值;之后 l 迅速下降,λ 下降,高温趋于下限;极高温辐射使 λ 回升', bT: '三个因子:C(T)、l(T) 与 λ(T)(归一化,对数坐标)', bS: 'C ∝ T³ 到 θ_D 后饱和;l 从晶粒尺度降到几个晶格间距;两者乘积出现峰',
+  enter() { P.gr4 = 3; P.lr4 = -0.3; syncCtl(); },
+  ctl: [['gr4', '晶粒尺寸 lg(L/μm)', 0, 4, 0.1, v => Math.pow(10, v) >= 1000 ? (Math.pow(10, v) / 1000).toFixed(1) + ' mm' : Math.pow(10, v).toFixed(0) + ' μm'], ['lr4', '光子自由程 lg(l_r/mm)', -2, 1, 0.05, v => Math.pow(10, v).toFixed(2) + ' mm']],
+  lesson() { const Lg = Math.pow(10, P.gr4) * 1e-6; return `<h3>④ 温度对晶体热导率的影响(4.3.3-1)</h3>
+<p>温度不太高时,无机材料热传导以声子为主,λ = ⅓Cvl:声子速度 v 通常视为常数(但温度较高时材料结构松弛产生蠕变,弹性模量迅速下降,v 呈减小趋势;一些多晶氧化物 973–1273 K 以上出现);声子体积热容 C 在低温 ∝ T³,超过德拜温度后趋于常数;<b>平均自由程 l 随温度升高而降低</b>:低温时 l 的上限为晶粒线度,高温时 l 的下限为晶格间距(图 4.13)。</p>
+<p>氧化铝单晶(图 4.14)的故事:很低温度下 l 已经增大到晶粒大小(上限),基本不变;C ∝ T³,所以 λ 近似 ∝ T³ 迅速增大;但温度继续升高,C 不再 ∝ T³,在德拜温度以后趋于常数,l 随 T 升高而下降成为主要因素,λ 迅速减小,于是在某低温处(约 40 K)出现<b>极大值</b>;更高温度 C 基本不变,l 也逐渐趋于下限,λ 随温度变化变缓;到约 1600 K 以上辐射传热带来少许回升。</p>
+<div class="chain"><div>气体:温度升高,分子速度增大占主导,λ 增大。</div><div>金属:超过一定温度后 λ 随温度缓慢下降。</div><div>耐火氧化物多晶材料:实用温度范围内 λ 随温度上升而下降(图 4.15);不密实的耐火材料(粘土砖、硅藻土砖、红砖)气孔导热占一定分量,λ 随温度略增。</div></div>
+<div class="eq">当前晶粒 ${(Lg * 1e6).toFixed(0)} μm:峰值位置约 ${(() => { let bt = 5, bl = 0; for (let t = 5; t <= 400; t += 1) { const l = lamC(t, Lg); if (l > bl) { bl = l; bt = t; } } return bt; })()} K(书中:氧化铝约 40 K);λ(300 K) = ${lamC(300, Lg).toFixed(1)},λ(1000 K) = ${lamC(1000, Lg).toFixed(1)},λ(1800 K) = ${(lamC(1800, Lg) + lamR(1800, 1.76, Math.pow(10, P.lr4) * 1e-3)).toFixed(1)} W/(m·K)</div>
+<p>说明:这是我用“热容 × 声速 × 自由程”拼出来的示意模型(参数按 Al₂O₃ 数量级校准),只为再现书中曲线的形状,不是拟合数据。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, Lg = Math.pow(10, P.gr4) * 1e-6, lr = Math.pow(10, P.lr4) * 1e-3, ax = axes(g, W, H, { x0: 0.7, x1: 3.4, y0: -0.5, y1: 3.2, xl: 'lg T / K', yl: 'lg λ / (W/(m·K))' }); const F = x => { const t = Math.pow(10, x); return Math.log10(Math.max(1e-3, lamC(t, Lg) + lamR(t, 1.76, lr))); };
+    curve(g, x => Math.log10(Math.max(1e-3, lamC(Math.pow(10, x), Lg))), 0.7, 3.34, ax.X, ax.Y, C.accent, 2.4, [5, 3], 120); curve(g, F, 0.7, 3.34, ax.X, ax.Y, C.gap, 3, [], 120); txt(g, 'λ_声子', ax.X(3.0), ax.Y(Math.log10(lamC(1000, Lg))) + 18, C.accent, 12, 'center'); txt(g, 'λ_总', ax.X(3.2), ax.Y(F(3.2)) - 12, C.gap, 12.5, 'center', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, Lg = Math.pow(10, P.gr4) * 1e-6, ax = axes(g, W, H, { x0: 0.7, x1: 3.4, y0: -4, y1: 2, xl: 'lg T / K', yl: 'lg(相对值)' }); curve(g, x => Math.log10(Math.max(1e-6, cvD(Math.pow(10, x), AL.th) / 24.9 / 5 * 5)), 0.7, 3.34, ax.X, ax.Y, C.c3, 2.4, [], 120); curve(g, x => Math.log10(lPh(Math.pow(10, x), Lg) / 1e-9) - 3, 0.7, 3.34, ax.X, ax.Y, C.c2, 2.4, [], 120); curve(g, x => Math.log10(Math.max(1e-6, lamC(Math.pow(10, x), Lg))) - 2, 0.7, 3.34, ax.X, ax.Y, C.gap, 2.8, [], 120); txt(g, 'C', ax.X(1.1), ax.Y(-2.7), C.c3, 13, 'left', 'middle', 700); txt(g, 'l', ax.X(3.2), ax.Y(Math.log10(lPh(1600, Lg) / 1e-9) - 3) - 12, C.c2, 13, 'center', 'middle', 700); txt(g, 'λ = ⅓Cvl', ax.X(1.8), ax.Y(-0.4), C.gap, 12.5, 'left', 'middle', 700); }
+});
+
+/* ===================== ⑤ 非晶体与晶/非晶共存 ===================== */
+const lamMix = (Tk, phi, lgl, lr) => phi * (lamC(Tk, 1e-3) + lamR(Tk, 1.76, 1e-4)) + (1 - phi) * (lamG(Tk, lgl) + lamR(Tk, 1.5, lr));
+STEPS.push({ tab: ['⑤ 玻璃与晶/玻共存', '无峰 · 随 T 上升'], aT: '晶体 vs 非晶体(玻璃)的 λ(T)', aS: '蓝 = 晶体(有峰,高温下降);红 = 玻璃(l 恒为几个晶格间距,λ 跟随 C 上升后平台,再被光子拉高);高温两者接近', bT: '晶相 : 玻璃相 的比例对 λ(T) 形状的影响', bS: '晶相多 → 随 T 微降;玻璃多 → 随 T 上升;适当比例 → 一大段温度内近似常数',
+  enter() { P.gg5 = 8; P.phi5 = 0.5; P.lr5 = 0.7; syncCtl(); },
+  ctl: [['gg5', '玻璃声子自由程 l / (0.1 nm)', 3, 20, 0.5, v => (v / 10).toFixed(2) + ' nm'], ['phi5', '晶相体积分数 φ', 0, 1, 0.01, f2], ['lr5', '玻璃光子自由程 / mm', 0.1, 20, 0.1, f1]],
+  lesson() { const ts = [400, 1200], l1 = lamMix(ts[0], P.phi5, P.gg5 * 1e-10, P.lr5 * 1e-3), l2 = lamMix(ts[1], P.phi5, P.gg5 * 1e-10, P.lr5 * 1e-3), tr = l2 / l1; return `<h3>⑤ 非晶体的热导率与晶/非晶共存材料(4.3.3-2)</h3>
+<p>玻璃“近程有序、远程无序”,近似看作由直径几个晶格间距的极细晶粒组成的“晶体”,就可以用声子导热描述:声子平均自由程由低温下的晶粒直径变到高温下的几个晶格间距;对极细晶粒的玻璃,<b>l 在不同温度下基本为常数</b>,约几个晶格间距。λ 的温度关系由热容 C(T) 决定(图 4.17):</p>
+<div class="chain"><div>(1) 中低温(400–600 K 以下):光子贡献可忽略,C 随 T 增大 → λ 上升(OF 段)。</div><div>(2) 中温到较高温度(600–900 K):C 趋于常数 → λ 曲线近似水平(Fg 段);如光子导热已开始增大,则出现 Fg′ 段。</div><div>(3) 高温(> 900 K):声子导热变化不大;光子平均自由程明显增大,光子导热 ∝ T³ 上升(g″ 段),由玻璃的吸收系数、折射率、气孔率决定;不透明非晶体光子导热很小,没有这一段。</div></div>
+<p>晶体与非晶体曲线对比(图 4.18):① 非晶体 λ(不计光子)在所有温度下比晶体小,因为声子 l 比晶体小得多;② 高温时比较接近:晶体 l 降到下限(几个晶格间距)、两者声子热容都接近 3R,光子导热还未起作用;③ 最大区别:<b>非晶体没有 λ 的峰值点</b>,因为 l 几乎在所有温度下近似为常数。玻璃组成的影响比晶体小(l 都被限制在几个晶格间距量级),但含重金属离子(如 Pb)较多会降低 λ,铅玻璃最低。</p>
+<p>晶体和非晶体共存的材料,曲线介于两者之间,三种情况:晶相多 → 一般温度以上随 T 稍降,高温基本不变;非晶相多 → 随 T 升高而增大;晶相和非晶相比例适当 → 相当大温度范围内基本为常数。(右图用简单并联叠加示意。)</p>
+<div class="eq">当前 φ = ${f2(P.phi5)}:λ(400 K) = ${l1.toFixed(2)},λ(1200 K) = ${l2.toFixed(2)} W/(m·K),比值 ${tr.toFixed(2)} → ${tr < 0.85 ? '随 T 下降(晶相为主)' : tr > 1.2 ? '随 T 上升(非晶相为主)' : '近似常数'}</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 50, x1: 1800, y0: 0, y1: 40, xl: 'T / K', yl: 'λ / (W/(m·K))' });
+    curve(g, t => lamC(t, 1e-3), 50, 1800, ax.X, ax.Y, C.accent, 2.8, [], 120); curve(g, t => lamG(t, P.gg5 * 1e-10), 50, 1800, ax.X, ax.Y, C.gap, 2.8, [], 120); curve(g, t => lamG(t, P.gg5 * 1e-10) + lamR(t, 1.5, P.lr5 * 1e-3), 50, 1800, ax.X, ax.Y, C.gap, 1.8, [5, 3], 120); txt(g, '晶体(峰)', ax.X(120), ax.Y(30), C.accent, 13, 'left', 'middle', 700); txt(g, '玻璃(无峰)', ax.X(1500), ax.Y(lamG(1500, P.gg5 * 1e-10)) + 20, C.gap, 13, 'center', 'middle', 700); txt(g, '+ 光子', ax.X(1750), ax.Y(Math.min(39, lamG(1750, P.gg5 * 1e-10) + lamR(1750, 1.5, P.lr5 * 1e-3))) - 10, C.gap, 11.5, 'right'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 200, x1: 1800, y0: 0, y1: 20, xl: 'T / K', yl: 'λ / (W/(m·K))' }); [[0.9, C.accent], [0.5, C.c2], [0.1, C.gap]].forEach(([p, col]) => curve(g, t => lamMix(t, p, P.gg5 * 1e-10, P.lr5 * 1e-3), 200, 1800, ax.X, ax.Y, alpha(col, 0.5), 1.6, [4, 3], 80)); curve(g, t => lamMix(t, P.phi5, P.gg5 * 1e-10, P.lr5 * 1e-3), 200, 1800, ax.X, ax.Y, C.ink, 3, [], 80); txt(g, `φ = ${f2(P.phi5)}`, ax.X(1790), ax.Y(Math.min(19, lamMix(1790, P.phi5, P.gg5 * 1e-10, P.lr5 * 1e-3))) - 10, C.ink, 12.5, 'right', 'middle', 700); txt(g, 'φ = 0.9 / 0.5 / 0.1(虚线)', ax.X(300), ax.Y(18), C.muted, 11.5, 'left'); }
+});
+
+/* ===================== ⑥ 化学组成、结构、缺陷 ===================== */
+const OX = [['BeO', 250, 9], ['MgO', 50, 24], ['Al₂O₃', 30, 27], ['尖晶石 MgAl₂O₄', 15, 71], ['莫来石', 6, 85], ['ZrO₂(稳定)', 2, 91]];
+STEPS.push({ tab: ['⑥ 组成、结构与缺陷', '轻元素 · 固溶体 · 各向异性'], aT: 'MgO–NiO 型固溶体:热导率随组成', aS: '纯端元 λ 最高;少量杂质就使 λ 急剧下降(1/λ 与杂质量近似线性);低温时效应更强,高于 θ_D/2 后与温度无关', bT: '结构复杂、阳离子重 → λ 低(典型值)', bS: 'BeO > MgO > Al₂O₃ > 尖晶石 > 莫来石 > ZrO₂(室温,文献典型量级,非书中数值)',
+  enter() { P.x6 = 0.05; P.mm6 = 0.5; P.T6 = 400; syncCtl(); },
+  ctl: [['x6', '杂质 / 取代体积分数 x', 0, 1, 0.01, f2], ['mm6', '质量–尺寸失配程度', 0.1, 1.5, 0.05, f2], ['T6', '温度 T / K', 100, 1500, 20, v => v]],
+  lesson() { const l0 = 60, lam = (x, T6) => { const B = 0.8 * P.mm6 * (1 + 3 * Math.exp(-T6 / 250)); return 1 / (1 / l0 + B * x * (1 - x) * 0.6); }; return `<h3>⑥ 晶体结构、各向异性、多晶、组成与缺陷(4.3.3-2/3)</h3>
+<div class="chain"><div><b>晶体结构</b>:声子传导与晶格振动的非谐性有关,结构愈复杂,非谐性愈大,格波散射愈强,l 愈小,λ 愈低:镁铝尖晶石低于 Al₂O₃ 和 MgO,莫来石结构更复杂,低得多。</div><div><b>各向异性</b>:非等轴晶系 λ 各向异性;石英、金红石、石墨等在膨胀系数低的方向 λ 最大;温度升高,各方向差异减小(结构趋于更对称)。</div><div><b>多晶 vs 单晶</b>:同一物质多晶 λ 总比单晶小(晶界多、缺陷多、杂质多,声子更易散射,l 小得多);低温两者一致,温度升高差异迅速增大。</div></div>
+<p><b>化学组成</b>:质点的原子质量愈小、密度愈小、杨氏模量愈大、德拜温度愈高,λ 愈大。轻元素固体和结合能大的固体 λ 通常较大(金刚石最大,Si、Ge 次之)。图 4.20:阳离子原子质量较小(与 O、C 相近)的氧化物和碳化物 λ 较大,氧化物陶瓷中 BeO 最大。</p>
+<p><b>缺陷与固溶体</b>:缺陷和杂质散射声子,降低 l 和 λ;${T('固溶体')}的形成同样降低 λ,取代元素质量和大小与基质元素相差愈大、取代后结合力改变愈大,影响愈大。低温时这种影响随 T 升高而加剧;当温度高于德拜温度的一半时则与温度无关(极低温下声子波长远大于线缺陷线度,不引起散射;随温度升高波长减小,接近点缺陷线度时散射达到最大,此后不变)。图 4.21:取代浓度较低时 1/λ 与取代元素体积百分率成直线,不同温度下的直线平行(较高温度杂质效应与温度无关)。图 4.22:在接近纯 MgO 或纯 NiO 处杂质含量稍增 λ 就迅速下降,之后效应减弱;473 K 时的杂质效应比 1273 K 强,低于室温会更强烈。</p>
+<div class="eq">当前 x = ${f2(P.x6)},T = ${P.T6} K:示意 1/λ = 1/λ₀ + B(T)·x(1−x),λ = ${lam(P.x6, P.T6).toFixed(1)}(纯端元 λ₀ = ${l0});x = 0.05 时已降到 ${(lam(0.05, P.T6) / l0 * 100).toFixed(0)}%</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, l0 = 60, lam = (x, T6) => { const B = 0.8 * P.mm6 * (1 + 3 * Math.exp(-T6 / 250)); return 1 / (1 / l0 + B * x * (1 - x) * 0.6); }, ax = axes(g, W, H, { x0: 0, x1: 1, y0: 0, y1: 65, xl: '取代体积分数 x', yl: 'λ / (W/(m·K),示意)' }); [150, 400, 1000].forEach((t, i) => curve(g, x => lam(x, t), 0, 1, ax.X, ax.Y, [C.c3, C.c2, C.accent][i], 1.6, [4, 3], 80)); curve(g, x => lam(x, P.T6), 0, 1, ax.X, ax.Y, C.gap, 3, [], 100); dot(g, ax.X(P.x6), ax.Y(lam(P.x6, P.T6)), 6, C.ink); txt(g, '虚线:150 / 400 / 1000 K(低温杂质效应强)', ax.X(0.5), ax.Y(62), C.muted, 11.5, 'center'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h; bars(g, 40, 50, W - 80, H - 100, OX.map((m, i) => [m[0], m[1], [C.c3, C.c3, C.accent, C.c2, C.gap, C.gap][i]]), '', 'λ / (W/(m·K))(室温,典型)', 260); }
+});
+
+/* ===================== ⑦ 复相与气孔 ===================== */
+const maxwell = (lc, ld, vd) => { const q = (1 - lc / ld) / (2 * lc / ld + 1); return lc * (1 + 2 * vd * q) / (1 - vd * q); };
+const MG = 40, FO = 4;
+const lam7 = v => v >= 0.8 ? maxwell(MG, FO, 1 - v) : v <= 0.4 ? maxwell(FO, MG, v) : (() => { const a = maxwell(MG, FO, 0.2), b = maxwell(FO, MG, 0.4); return b + (a - b) * (v - 0.4) / 0.4; })();
+const lamPore = (ls, p, Tk, sh, d, eps) => { const G = [1, PI / 4, 2 / 3][sh]; return ls * (1 - p) / (1 + p / 2) + G * p * 4 * SIG * eps * d * Math.pow(Tk, 3); };
+STEPS.push({ tab: ['⑦ 复相陶瓷与气孔', '分散相 · 保温原理'], aT: 'MgO–Mg₂SiO₄ 复相陶瓷:λ 随组成呈 S 形', aS: 'MgO 高于 80% 或 Mg₂SiO₄ 高于 60% 时各自成为连续相,公式吻合;中间过渡组成连续相不明确,曲线呈 S 形', bT: '气孔率与 λ:封闭小气孔 vs 大孔洞的辐射/对流', bS: '灰 = 无气孔辐射;蓝 = 公式 (4.52);红 = 加上孔内辐射(高温大孔);粉末/纤维/泡沫的气孔成连续相,保温性最好',
+  enter() { P.v7 = 0.5; P.p7 = 0.2; P.d7 = 0.3; P.T7 = 1000; P.e7 = 0.9; P.sh7 = 0; syncCtl(); },
+  ctl: [['v7', 'MgO 体积分数', 0, 1, 0.01, f2], ['p7', '气孔率 p', 0, 0.9, 0.01, f2], ['d7', '气孔最大尺寸 d / mm', 0.01, 5, 0.01, f2], ['T7', '温度 T / K', 300, 2000, 20, v => v], ['e7', '孔壁热发射率 ε', 0.2, 1, 0.05, f2], ['sh7', '气孔形状', 0, 2, 1, v => ['顺向长条 G=1', '横向圆柱 G=π/4', '球形 G=2/3'][v]]],
+  lesson() { const ls = 30, a = lamPore(ls, P.p7, 300, P.sh7, P.d7 * 1e-3, P.e7), b = lamPore(ls, P.p7, P.T7, P.sh7, P.d7 * 1e-3, P.e7); return `<h3>⑦ 复相陶瓷与气孔的影响(4.3.3-4/5)</h3>
+<p>无机材料典型微观结构:分散相均匀分布在连续相中(如晶相分散在连续玻璃相里)。热导率:</p>
+<div class="eq">λ = λ_c · [1 + 2V_d(1 − λ_c/λ_d)/(2λ_c/λ_d + 1)] / [1 − V_d(1 − λ_c/λ_d)/(2λ_c/λ_d + 1)]  (4.51)   c = 连续相,d = 分散相,V_d = 分散相体积分数</div>
+<p>MgO–Mg₂SiO₄ 实测(图 4.23)在两端与公式吻合:MgO &gt; 80% 或 Mg₂SiO₄ &gt; 60% 时它们成为连续相;中间组成连续相和分散相的区别不明显,这种结构过渡使曲线呈 S 形(左图中间一段按两端线性衔接示意)。普通瓷和粘土制品的连续相一般是玻璃相,所以 λ 更接近玻璃相。</p>
+<p><b>气孔</b>:气孔率不太高、尺寸很小、均匀分布时可看作分散相;气体 λ 很小,近似 λ_d ≈ 0,令 Q = λ_c/λ_d → ∞,(4.51) 变为</p>
+<div class="eq">λ = λ_s (1 − V_p)/(1 + V_p/2)  (4.52)   λ_s 固相热导率,V_p 气孔体积分数</div>
+<p>更精确的考虑再加孔内辐射传热(4.53,气孔面积分数、长度分数、发射率 ε、气孔最大尺寸 d、几何因子 G:顺向长条 G = 1、横向圆柱 G = π/4、球形 G = 2/3);辐射项 ∝ d·T³,温度较高、孔大时不可忽略。ε 小或温度低于 500 ℃ 时直接用 (4.52)。气孔率增大总是使 λ 降低(图 4.24)——这是多孔、泡沫硅酸盐、纤维制品、粉末、空心球轻质陶瓷<b>保温</b>的原理;构造上最好是均匀分散的封闭小气孔,大尺寸贯穿孔洞会引起对流传热。少量大气孔影响较小;粉末和纤维材料 λ 比烧结材料低得多,因为气孔形成连续相。显著各向异性或 α 大的多相材料内应力形成扁平微裂纹沿晶界发展,使热流严重受阻,实测值比公式计算还小。</p>
+<div class="eq">当前 λ_s = 30,p = ${f2(P.p7)}:300 K:(4.52) 约 ${(30 * (1 - P.p7) / (1 + P.p7 / 2)).toFixed(1)};T = ${P.T7} K 加辐射:${b.toFixed(1)} W/(m·K)(扫描件上式 4.53 不全,辐射项按 4GεσdT³·p 的文字描述自行写出,仅作示意)</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 1, y0: 0, y1: 42, xl: 'MgO 体积分数', yl: 'λ / (W/(m·K),示意)' }); curve(g, v => v * MG + (1 - v) * FO, 0, 1, ax.X, ax.Y, C.muted, 1.5, [5, 3]); curve(g, lam7, 0, 1, ax.X, ax.Y, C.accent, 3, [], 100); dot(g, ax.X(P.v7), ax.Y(lam7(P.v7)), 6, C.gap); g.fillStyle = alpha(C.c3, 0.08); g.fillRect(ax.X(0.4), ax.Y(42), ax.X(0.8) - ax.X(0.4), ax.Y(0) - ax.Y(42)); txt(g, '过渡区', ax.X(0.6), ax.Y(40), C.c3, 12, 'center'); txt(g, 'Mg₂SiO₄ 连续', ax.X(0.12), ax.Y(2.5), C.muted, 11.5, 'left'); txt(g, 'MgO 连续', ax.X(0.98), ax.Y(2.5), C.muted, 11.5, 'right'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ls = 30, ax = axes(g, W, H, { x0: 0, x1: 0.9, y0: 0, y1: 32, xl: '气孔率 p', yl: 'λ / (W/(m·K))' }); curve(g, p => ls * (1 - p), 0, 0.9, ax.X, ax.Y, C.muted, 1.4, [4, 3]); curve(g, p => ls * (1 - p) / (1 + p / 2), 0, 0.9, ax.X, ax.Y, C.accent, 2.8); curve(g, p => lamPore(ls, p, P.T7, P.sh7, P.d7 * 1e-3, P.e7), 0, 0.9, ax.X, ax.Y, C.gap, 2.8); dot(g, ax.X(P.p7), ax.Y(lamPore(ls, P.p7, P.T7, P.sh7, P.d7 * 1e-3, P.e7)), 6, C.ink); txt(g, '(4.52)', ax.X(0.85), ax.Y(ls * 0.15 / (1.075)) - 14, C.accent, 12, 'right'); txt(g, `+ 辐射(T = ${P.T7} K,d = ${f2(P.d7)} mm)`, ax.X(0.85), ax.Y(2) - 8, C.gap, 12, 'right'); }
+});
+
+/* ===================== ⑧ 热应力与骤冷 ===================== */
+STEPS.push({ tab: ['⑧ 热应力与骤冷', '受约束杆 · 薄板 · 毕奥模数'], aT: '无限大平板(半厚)骤冷:温度分布随时间(模拟)', aS: '颜色 = 温度;表面先冷收缩 → 表面受拉、内部受压;随时间内部也冷却,应力减小;红线 = 表面应力(左)/ 时间历程(右)', bT: '最大表面应力 σ*_max 随毕奥模数 Bi', bS: 'Bi ≥ 20 近乎理想骤冷(σ* → 1);Bi 小时 σ*_max ≈ 0.31 Bi(蓝为模拟值,红虚线为书中近似)',
+  enter() { P.lb8 = 1; P.dT8 = 300; P.E8 = 380; P.al8 = 8; P.nu8 = 0.25; P.sf8 = 300; this.reset(); syncCtl(); },
+  reset() { this.th = new Array(NN + 1).fill(1); this.Fo = 0; this.hist = []; this.pk = 0; },
+  tick(dt) { if (!this.th) this.reset(); const Bi = Math.pow(10, P.lb8), dF = Bi < 1 ? 1e-4 : 3e-5, rate = Bi < 1 ? 0.3 : 0.08, st = Math.min(600, Math.round(dt * rate / dF)); if (this.lastB !== P.lb8) { this.lastB = P.lb8; this.reset(); } for (let k = 0; k < st; k++) { this.th = slabStep(this.th, Bi, dF); this.Fo += dF; if (k % 4 == 0) { const s = sStar(this.th); this.pk = Math.max(this.pk, s); if (this.hist.length < 600) this.hist.push([this.Fo, s]); } } if (this.Fo > (Bi < 1 ? 12 : 1.6)) this.reset(); },
+  ctl: [['lb8', '毕奥模数 lg Bi', -1.5, 2, 0.05, v => 'Bi = ' + Math.pow(10, v).toFixed(2)], ['dT8', '骤冷温差 ΔT₀ / K', 50, 900, 10, v => v], ['E8', '弹性模量 E / GPa', 50, 500, 5, v => v], ['al8', '线膨胀系数 α / (10⁻⁶/K)', 0.5, 15, 0.1, f1], ['nu8', '泊松比 μ', 0.1, 0.4, 0.01, f2], ['sf8', '抗拉强度 σ_f / MPa', 50, 1000, 10, v => v]],
+  btn: [['重新骤冷', () => STEPS[7].reset()]],
+  lesson() { const Bi = Math.pow(10, P.lb8), sm = P.E8 * 1e3 * P.al8 * 1e-6 * P.dT8 / (1 - P.nu8), pk = peakInterp(Bi), sp = sm * pk, dTm = P.sf8 * (1 - P.nu8) / (P.E8 * 1e3 * P.al8 * 1e-6);
+    return `<h3>⑧ ${T('热应力')}(4.4.2)</h3>
+<p>${T('热稳定性')}(抗热震性)是承受温度急剧变化而不破坏的能力;无机材料加工使用中常受热冲击,一般比较差。热冲击破坏两类:一是瞬时断裂(${T('热冲击断裂')}),二是循环热冲击下表面开裂、剥落并不断发展(${T('热冲击损伤')})。不同场合要求不同:日用瓷约承受 200 K 温差,火箭喷嘴要瞬时承受 3000–4000 K。目前理论尚不完善,实际评价多用直观方法(如瓷器加热后投入室温流动水,逐次提高温度直至龟裂;耐火材料一端加热到 1123 K 保温后水冷/空冷反复至失重 20%;或测急冷后抗折强度损失率)。</p>
+<p><b>热应力的来源</b>:不改变外力作用状态,仅因热冲击开裂,是温度作用产生的内应力超过强度极限。长为 l 的各向同性杆从 T₀ 升到 T′:自由膨胀则无应力;两端刚性约束时,抑制力相当于把自由膨胀后的长度压缩回 l,压应力正比于 E 和弹性应变 −αΔT:</p>
+<div class="eq">σ = −E α (T′ − T₀)  (4.57)   冷却时 T₀ &gt; T′ → σ 为张应力(正),才会使杆断裂</div>
+<p>其他来源:多相复合各相膨胀收缩互相牵制(如釉与坯);<b>温度梯度</b>——即使各向同性材料也产生热应力,如一块玻璃平板从 373 K 沸水掉入 273 K 冰水:表面瞬间降到 273 K 趋于收缩 αΔT = 100α,内层还在 373 K 没收缩,表面产生张应力、内层压应力,随内层降温应力渐减(图 4.26)。薄板表面温度 T_s 低于平均温度 T_a,表面张应力;中心压应力;加热时相反。</p>
+<p>无限大陶瓷薄板突然冷却瞬间:表面前后两面约束(ε_x = ε_z = 0),σ_x = σ_z、σ_y = 0,广义胡克定律给出:</p>
+<div class="eq">σ_x = σ_z = −Eα ΔT/(1 − μ)  (4.58) → 临界 σ = σ_f:ΔT_max = σ_f(1 − μ)/(αE)  (4.59)(理想骤冷)
+其他形状:ΔT_max = S σ_f/(αE) 的形状因子 S:薄板 1/(1−μ)(书中记法)、长柱 2、管 1、球 3/2(式 4.60 在扫描件上不清,这里只作相对比较;4.59 只含本征参数,不含尺寸)</div>
+<h3>有限传热:${T('毕奥模数')}</h3>
+<p>实际散热使最大应力<b>滞后且折减</b>。设折减后实测最大应力 σ,无因次表面应力 σ* = σ(1−μ)/(EαΔT₀)(理想骤冷为 1)。散热相关因素:λ 越大传热越快、应力很快缓解;材料越薄传热通道越短;${T('表面传热系数')} h 越大(吹风、水淬)内外温差越大、热应力越大。毕奥模数 Bi = r_m h/λ(r_m 半厚),无单位:Bi 大不利于热稳定,Bi ≥ 20 近乎骤冷。h 实测范围(表 4.7):静止空气约 10 量级、气流 100–1000、水淬 4000–41000 W/(m²K)。σ*_max 随 Bi 变化(图 4.28):Bi 小时 σ*_max ≈ 0.31 Bi(4.63)。例:水淬玻璃 λ = 0.017 J/(cm·s·K)、h = 1.67 J/(cm²·s·K),要 Bi ≥ 20 需 r_m &gt; 0.2 cm——玻璃厚度小于 4 mm 时最大热应力下降,所以薄玻璃杯不易因冲开水而炸裂。</p>
+<div class="eq">当前 Bi = ${Bi.toFixed(2)}(模拟):σ*_max = ${pk.toFixed(2)}(0.31 Bi = ${(0.31 * Bi).toFixed(2)});理想骤冷最大应力 Eα ΔT₀/(1−μ) = ${sm.toFixed(0)} MPa → 实际 ≈ ${sp.toFixed(0)} MPa;
+σ_f = ${P.sf8} MPa → ${sp > P.sf8 ? '<b>会断裂</b>' : '安全'};理想骤冷最大允许温差 ΔT_max = ${dTm.toFixed(0)} K</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, th = this.th || [], hw = W * 0.5, n = th.length;
+    for (let i = 0; i < n; i++) { const x = 20 + (hw - 40) * i / (n - 1); g.fillStyle = heat(th[i]); g.fillRect(x - 6, 50, 14, 50); } g.strokeStyle = C.ink; g.lineWidth = 1.2; g.strokeRect(20 - 6, 50, hw - 40 + 20, 50); txt(g, '中心(对称面)', 20, 112, C.muted, 11.5, 'left', 'top'); txt(g, '表面', hw - 20, 112, C.muted, 11.5, 'right', 'top'); const ax = axes(g, hw, H - 130, { x0: 0, x1: 1, y0: 0, y1: 1.05, xl: '位置 x / r_m', yl: '相对温度', T: 130 }); g.save(); g.translate(0, 130); const a2 = axes(g, hw, H - 130, { x0: 0, x1: 1, y0: 0, y1: 1.05, xl: '位置 x / r_m', yl: '相对温度', T: 10 }); poly(g, th.map((v, i) => [a2.X(i / (n - 1)), a2.Y(v)]), C.gap, 3); g.restore();
+    g.save(); g.translate(hw, 0); const xm8 = Math.max(0.2, ((this.hist && this.hist.length) ? this.hist[this.hist.length - 1][0] : 0.2) * 1.05); const a3 = axes(g, W - hw, H, { x0: 0, x1: xm8, y0: 0, y1: 1.05, xl: '无因次时间 Fo', yl: 'σ* 表面应力' }); poly(g, (this.hist || []).map(h => [a3.X(h[0]), a3.Y(h[1])]), C.accent, 2.8); const Bi = Math.pow(10, P.lb8); ln(g, a3.X(0), a3.Y(this.pk || 0), a3.X(xm8), a3.Y(this.pk || 0), C.muted, 1, [4, 3]); txt(g, `σ*_max = ${f2(this.pk || 0)}`, a3.X(0) + 8, a3.Y(this.pk || 0) - 8, C.accent, 12.5, 'left', 'bottom', 700); g.restore(); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: -2, x1: 2.5, y0: -2, y1: 0.2, xl: 'lg Bi', yl: 'lg σ*_max' }), pts = []; for (let e = -2; e <= 2.5; e += 0.1) pts.push([ax.X(e), ax.Y(Math.log10(Math.max(1e-3, peakInterp(Math.pow(10, e)))))]); poly(g, pts, C.accent, 2.8); curve(g, e => Math.log10(Math.min(1, 0.31 * Math.pow(10, e))), -2, 2.5, ax.X, ax.Y, C.gap, 1.8, [5, 3], 100); const e = clamp(P.lb8, -2, 2.5); dot(g, ax.X(e), ax.Y(Math.log10(Math.max(1e-3, peakInterp(Math.pow(10, e))))), 6, C.ink); txt(g, '0.31 Bi(书中近似)', ax.X(-1.9), ax.Y(-1.3), C.gap, 12, 'left'); txt(g, '→ 理想骤冷 σ* = 1', ax.X(2.45), ax.Y(-0.12), C.muted, 12, 'right'); }
+});
+
+/* ===================== ⑨ R、R′ 与有限传热 ===================== */
+const MAT9 = [['Al₂O₃', 345, 379, 8.4, 20, 3.1, C => C.accent], ['石英玻璃', 100, 72, 0.5, 1.5, 1.65, C => C.c3], ['BeO', 140, 345, 9, 100, 3.0, C => C.c2], ['SiC', 414, 400, 4.5, 50, 2.2, C => C.gap], ['热压 Si₃N₄', 690, 310, 2.75, 20, 2.2, C => C.ink], ['稳定 ZrO₂', 200, 200, 10, 2, 2.9, C => C.muted]];
+const Rf = (m, nu = 0.25) => m[1] * (1 - nu) / (m[2] * 1e3 * m[3] * 1e-6), dTmax = (m, rmh) => Rf(m) / clamp(peakInterp(rmh / m[4]), 1e-4, 1);
+STEPS.push({ tab: ['⑨ 热应力因子 R、R′', '最大温差 vs 传热条件'], aT: '各材料淬冷断裂最大温差 ΔT_max 随 r_m·h(对数坐标)', aS: 'rm·h 小(慢冷):ΔT_max ∝ R′ = λR/(r_m h)(热导率大者占优);rm·h 大(骤冷):ΔT_max → R(与 λ 无关)。曲线交叉:BeO 慢冷好、骤冷差', bT: '所选材料的 R、R′、R‴', bS: 'R = σ_f(1−μ)/(αE)(℃),R′ = λR(W/m),R‴ = λR/(ρCp)(m²K/s)',
+  enter() { P.m9 = 0; P.lr9 = 1; syncCtl(); },
+  ctl: [['m9', '材料', 0, 5, 1, v => MAT9[v][0]], ['lr9', '传热条件 lg(r_m h / (W/(m·K)))', -1, 3.5, 0.05, v => Math.pow(10, v).toFixed(1)]],
+  lesson() { const m = MAT9[P.m9], R1 = Rf(m), R2 = m[4] * R1, R3 = m[4] * R1 / (m[5] * 1e6), rmh = Math.pow(10, P.lr9); return `<h3>⑨ ${T('第一热应力因子')} R 与 ${T('第二热应力因子')} R′(4.4.3)</h3>
+<p>只要最大热应力不超过强度极限材料就不会损坏:ΔT_max = σ_f(1−μ)/(αE) 越大,热稳定性越好,定义</p>
+<div class="eq">R = σ_f(1 − μ)/(αE)  (4.61)   第一热应力因子(书中表 4.6:Al₂O₃ σ_f 345 MPa、E 379 GPa,R ≈ 96 ℃;SiC 226;TZP 230;反应烧结 Si₃N₄ 547;热压 Si₃N₄ 500;锂辉石 LAS 1460)</div>
+<p>但 R 只反映理想骤冷。热应力断裂还涉及应力分布、产生速率与持续时间、材料特性(塑性、均匀性、弛豫)、原有缺陷等,R 并不简单等于允许温差。散热使热应力缓解:λ 大、材料薄、h 小都有利。有限传热时 ΔT_max = ΔT_骤冷/σ*_max;Bi 小时 σ*_max ≈ 0.31 r_m h/λ(4.63),代入:</p>
+<div class="eq">ΔT_max ≈ (σ_f(1−μ)/(αE)) · λ/(0.31 r_m h) = R′ S/(0.31 r_m h)  (4.65)   R′ = λσ_f(1 − μ)/(αE) = λR  (4.66)
+单位 J/(cm·s)(或 W/m);其他形状乘以形状因子 S</div>
+<p>图 4.29:一般材料 r_m h 较小时 ΔT_max 与 r_m h 成反比;r_m h 较大时趋于恒定(= R)。<b>几种材料曲线是交叉的</b>:BeO 在 r_m h 很小时 ΔT_max 很大、热稳定性很好(仅次于石英玻璃和 TiC 金属陶瓷),但在 r_m h 很大时抗热震性很差——所以不能简单排出各材料抗热冲击断裂性能的顺序,必须说明传热条件。</p>
+<div class="eq">当前 ${m[0]}(σ_f ${m[1]} MPa,E ${m[2]} GPa,α ${m[3]} × 10⁻⁶/K,λ ${m[4]} W/(m·K),ν = 0.25):R = ${R1.toFixed(0)} ℃,R′ = ${R2.toFixed(0)} W/m,R‴ = ${(R3 * 1e6).toFixed(1)} × 10⁻⁶ m²K/s;
+r_m h = ${rmh.toFixed(1)} W/(m·K) → Bi = ${(rmh / m[4]).toFixed(2)},ΔT_max = ${dTmax(m, rmh).toFixed(0)} K</div>
+<p>说明:各材料的 σ_f、E、α 取自书中表 4.6 的量级或文献典型值,λ 和 ρCp 为高温典型值;ν 取 0.25 所以 R 的数值与书中表略有差别。ΔT_max 用上一步的数值模拟 σ*_max(Bi) 而不是 0.31Bi 近似,所以过渡更光滑。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: -1, x1: 3.5, y0: 1.5, y1: 4.2, xl: 'lg(r_m h / (W/(m·K)))', yl: 'lg ΔT_max / K' }); MAT9.forEach((m, i) => { const col = m[6](C); curve(g, e => Math.log10(Math.max(10, dTmax(m, Math.pow(10, e)))), -1, 3.5, ax.X, ax.Y, col, i === P.m9 ? 3.2 : 1.6, [], 60); txt(g, m[0], ax.X(3.5), ax.Y(Math.log10(Math.max(10, dTmax(m, Math.pow(10, 3.5))))) + (i % 2 ? 10 : -10), col, 11, 'right', 'middle', i === P.m9 ? 700 : 500); }); const m = MAT9[P.m9]; dot(g, ax.X(P.lr9), ax.Y(Math.log10(Math.max(10, dTmax(m, Math.pow(10, P.lr9))))), 6, C.ink); ln(g, ax.X(P.lr9), ax.Y(1.5), ax.X(P.lr9), ax.Y(4.2), C.muted, 1, [4, 3]); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, m = MAT9[P.m9], R1 = Rf(m); bars(g, 40, 50, W - 80, H - 100, [['R / ℃', R1, C.accent], ['R′ / (W/m)', m[4] * R1, C.c2], ['R‴·10⁶ / (m²K/s)', m[4] * R1 / m[5], C.gap]], '', m[0], Math.max(R1, m[4] * R1, m[4] * R1 / m[5]) * 1.0); }
+});
+
+/* ===================== ⑩ 冷却速率 R‴ ===================== */
+STEPS.push({ tab: ['⑩ 允许冷却速率 R‴', '导温系数 · 抛物线温度分布'], aT: '以恒速率冷却的无限平板:温度分布呈抛物线', aS: '中心比表面热 T₀,表面张应力 ∝ (T_a − T_s) = ⅔T₀;临界时 T₀ = 1.5R;红圈 = 临界', bT: '最大冷却速率 |dT/dt|_max = 3R‴/r_m² 随半厚', bS: '厚度加倍,允许速率降到 1/4;横轴为平板厚度 2r_m',
+  enter() { P.m10 = 5; P.r10 = 5; P.rate10 = 0.05; syncCtl(); },
+  ctl: [['m10', '材料', 0, 5, 1, v => MAT9[v][0]], ['r10', '半厚 r_m / cm', 0.2, 20, 0.1, f1], ['rate10', '冷却速率 / (K/s)', 0.001, 5, 0.001, f3]],
+  lesson() { const m = MAT9[P.m10], R1 = Rf(m), a = m[4] / (m[5] * 1e6), R3 = a * R1, rm = P.r10 * 1e-2, rmax = 3 * R3 / (rm * rm), T0 = m[5] * 1e6 * rm * rm * P.rate10 / (2 * m[4]), ss = m[2] * 1e3 * m[3] * 1e-6 / (1 - 0.25) * (2 / 3) * T0; return `<h3>⑩ 冷却速率引起的温度梯度:第三热应力因子 R‴(4.4.3-3)</h3>
+<p>实际中常关心材料允许的最大冷却(或加热)速率。对厚 2r_m 的无限平板降温过程,内外温度呈抛物线分布(图 4.30):</p>
+<div class="eq">T_c − T = T₀ (x/r_m)²,表面 x = r_m → T_c − T_s = T₀;dT/dx|_(r_m) = 2T₀/r_m
+热扩散(4.45):ρCp(dT/dt) = λ ∂²T/∂x² = −2λT₀/r_m² → T₀ = ρCp r_m² |dT/dt|/(2λ) = r_m²|dT/dt|/(2a)  (4.71)   a = λ/(ρCp) ${T('导温系数')}</div>
+<p>表面温度 T_s 低于中心 T_c,产生表面张应力,大小正比于 T_s 与平均温度 T_a 之差:T_a − T_s = (2/3)T₀(4.72)。由 (4.59),临界时 T_a − T_s = ΔT_max = σ_f(1−μ)/(αE) = R,所以 T₀ = 1.5R,代入得最大冷却速率:</p>
+<div class="eq">|dT/dt|_max = 3 a R / r_m² = 3 R‴ / r_m²  (4.73–4.75)   <b>R‴ = λσ_f(1−μ)/(αEρCp)</b> = a·R  ${T('第三热应力因子')}(m²K/s)</div>
+<p>导温系数 a 表征材料温度变化时内部趋于均匀的能力,越大越有利于热稳定。这是材料所能承受的最大降温速率,陶瓷烧结冷却时不得超过,否则制品炸裂。书中例:ZrO₂ 的 R‴ = 0.4 × 10⁻⁴ m²·K/s,平板厚 10 cm(r_m = 5 cm)时 3R‴/r_m² = 0.048 K/s(≈ 172 K/h)——把材料选为“稳定 ZrO₂”、r_m = 5 cm 可对上。</p>
+<div class="eq">当前 ${m[0]}:a = ${(a * 1e6).toFixed(2)} × 10⁻⁶ m²/s,R = ${R1.toFixed(0)} ℃,R‴ = ${(R3 * 1e6).toFixed(1)} × 10⁻⁶ m²K/s;r_m = ${P.r10} cm → 允许速率 ${rmax.toFixed(3)} K/s;
+你设的 ${P.rate10} K/s → T₀ = ${T0.toFixed(0)} K,表面应力 ≈ ${ss.toFixed(0)} MPa(σ_f = ${m[1]})→ ${ss > m[1] ? '<b>超限开裂</b>' : '安全'}</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, m = MAT9[P.m10], a = m[4] / (m[5] * 1e6), rm = P.r10 * 1e-2, T0 = m[5] * 1e6 * rm * rm * P.rate10 / (2 * m[4]), R1 = Rf(m), crit = 1.5 * R1, N = 40, ax = axes(g, W, H - 100, { x0: -1, x1: 1, y0: 0, y1: 1.1, xl: 'x / r_m', yl: '相对 T_c − T(中心 = 0)', T: 90 }); for (let i = 0; i < N; i++) { const x = -1 + 2 * i / (N - 1), v = 1 - Math.min(1.05, (x * x) * (T0 / Math.max(crit, 1e-6))) * 0.9; g.fillStyle = heat(clamp(v, 0, 1)); g.fillRect(ax.X(x) - 6, 24, 12, 50); }
+    g.strokeStyle = C.ink; g.lineWidth = 1.2; g.strokeRect(ax.X(-1) - 6, 24, ax.X(1) - ax.X(-1) + 12, 50); curve(g, x => x * x * T0 / Math.max(crit, 1e-6), -1, 1, ax.X, ax.Y, T0 > crit ? C.gap : C.accent, 3); ln(g, ax.X(-1), ax.Y(1), ax.X(1), ax.Y(1), C.gap, 1.5, [5, 3]); txt(g, `临界 T₀ = 1.5R = ${crit.toFixed(0)} K`, ax.X(0), ax.Y(1) - 8, C.gap, 12, 'center', 'bottom'); txt(g, `当前 T₀ = ${T0.toFixed(0)} K`, ax.X(0.98), ax.Y(Math.min(1.05, T0 / crit)) + 16, T0 > crit ? C.gap : C.accent, 13, 'right', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: -0.5, x1: 1.6, y0: -4, y1: 2, xl: 'lg 板厚 2r_m / cm', yl: 'lg |dT/dt|_max / (K/s)' }); MAT9.forEach((m, i) => { const R3 = m[4] / (m[5] * 1e6) * Rf(m); curve(g, x => Math.log10(3 * R3 / Math.pow(Math.pow(10, x) / 200, 2)), -0.5, 1.6, ax.X, ax.Y, m[6](C), i === P.m10 ? 3.2 : 1.4, [], 40); }); const m = MAT9[P.m10], R3 = m[4] / (m[5] * 1e6) * Rf(m); dot(g, ax.X(Math.log10(2 * P.r10)), ax.Y(Math.log10(3 * R3 / Math.pow(P.r10 * 1e-2, 2))), 6, C.ink); const y = Math.log10(P.rate10); ln(g, ax.X(-0.5), ax.Y(y), ax.X(1.6), ax.Y(y), C.gap, 1.4, [5, 3]); txt(g, '你的速率', ax.X(1.58), ax.Y(y) - 8, C.gap, 12, 'right'); }
+});
+
+/* ===================== ⑪ 热冲击损伤与提高措施 ===================== */
+STEPS.push({ tab: ['⑪ 热冲击损伤与措施', 'R⁗ · Hasselman · 怎么提高'], aT: '裂纹–强度对 ΔT 的响应(Hasselman 图 4.31 的示意)', aS: 'ΔT < ΔT_c:无变化;ΔT = ΔT_c 时裂纹动力扩展(强度瞬间降低);在 ΔT_c 与 ΔT₂ 之间裂纹稳定、强度不变;之后准静态扩展,强度连续下降', bT: '气孔率:R 与 R⁗ 的趋势相反', bS: '强度–应力理论(R ∝ σ/E)随气孔率下降;损伤理论(R⁗ ∝ E/σ²)反而上升 → 含 10–20% 气孔的耐火砖抗损伤最好',
+  enter() { P.dc11 = 300; P.dr11 = 0.4; P.k11 = 1.8; P.p11 = 0.1; syncCtl(); },
+  ctl: [['dc11', '临界温差 ΔT_c / K', 100, 600, 10, v => v], ['dr11', '强度保留率 σ₁/σ₀', 0.1, 0.9, 0.01, f2], ['k11', 'ΔT₂ / ΔT_c', 1.2, 4, 0.05, f2], ['p11', '气孔率 p', 0, 0.4, 0.01, f2]],
+  lesson() { const p = P.p11, Er = 1 - 1.9 * p + 0.9 * p * p, sr = Math.exp(-4.5 * p), Rs = sr / Er, Rd = Er / (sr * sr); return `<h3>⑪ 抗热冲击损伤性与提高措施(4.4.4–4.4.5)</h3>
+<p>前面是${T('热冲击断裂')}理论(强度–应力判据)。但含微孔的材料(粘土质耐火制品、建筑砖)和非均质金属陶瓷不适用:热冲击下裂纹即使从表面开始,瞬时扩张中也可能被微孔、晶界、金属相阻止而不致完全断裂。典型例子:筑炉耐火砖含 10%、20% 气孔率时反而抗热冲击损伤最好,而气孔会降低强度和热导率(R、R′ 变小)——强度–应力理论解释不了。于是有了<b>断裂力学</b>处理(应变能–断裂能判据):强度–应力理论假定材料完全刚性约束、无应力释放,是条件最恶劣的假设;实际材料中存在固有微裂纹,其扩展程度与储存的弹性应变能和裂纹扩展消耗的断裂表面能有关:弹性应变能小、断裂表面能大 → 热稳定性好。</p>
+<div class="eq">R⁗ = E/[σ_f²(1 − μ)]  (4.76)   弹性应变能释放率的倒数,用于比较断裂表面能相同的材料
+R⁗′ = E γ_eff/[σ_f²(1 − μ)]  (4.77,γ_eff 为有效断裂表面能)比较断裂表面能不同的材料</div>
+<p>热稳定性好的材料应有低 σ_f 和高 E——与 R、R′ 的结论相反,原因是判据不同:损伤理论认为强度高的材料,原有裂纹在热应力下容易扩展蔓延,对热稳定性不利(大晶粒样品中常见)。Hasselman 试图统一:由断裂强度与 G 的关系把 R′ 改写成裂纹抵抗力,提出热应力裂纹安定性因子 R_st(4.80,${T('热应力裂纹安定性因子')}),R_st 大则裂纹不易扩展。理论预期(图 4.31):ΔT_c 时裂纹由 c₀ 动力扩展到 c₁,强度瞬降;ΔT_c &lt; ΔT &lt; ΔT₂ 区间裂纹长度和强度都不变;ΔT &gt; ΔT₂ 准静态连续扩展、强度连续降低。直径 5 mm 的氧化铝杆加热到不同温度后投入水中,测得的室温强度曲线与此相符(图 4.32)。这个理论还待发展(固有裂纹尺寸分布、热冲击方式等难精确测定)。</p>
+<h3>提高抗热冲击断裂性能的措施(4.4.5)</h3>
+<div class="chain"><div>(1) 提高 σ_f、降低 E → 提高 σ_f/E(柔韧性)。无机材料多数 σ_f 不低但 E 很大,金属则 σ_f 大 E 小,所以金属一般更好。细晶、少缺陷、气孔少而均匀的材料强度高、抗热震好。</div><div>(2) 提高 λ → R′ 提高。金属 λ 大;无机材料中只有 BeO 可比。(3) 减小 α:石英玻璃 σ_f 只有 100 MPa 左右,但 α = 0.5 × 10⁻⁶/K 比一般陶瓷低一个数量级,R 高达约 3000 ℃(书中)。Al₂O₃ α = 8.4、Si₃N₄ α = 2.75 × 10⁻⁶/K,σ_f 与 E 相差不大,后者明显更好。</div><div>(4) 减小表面传热系数 h:烧成冷却保持炉内降温速率、制品表面不吹风、缓慢散热。(5) 减小有效厚度 r_m。</div></div>
+<p>以上针对密实无机材料。对多孔、粗粒、干压和部分烧结制品(耐火砖层层剥落)要从<b>损伤</b>角度考虑:减小弹性应变能释放率(高 E、低 σ_f)并选 γ_eff 大的材料,这与避免断裂的要求相反;要避免的是既有裂纹的长程扩展引起的深度损伤。近期发现微裂纹(如晶间收缩裂纹)对抵抗灾难性热冲击破坏有显著作用:Al₂O₃–TiO₂ 陶瓷中的晶间收缩孔隙使初始裂纹变钝而阻止扩展;在抗张强度关系不大的用途中,利用各向异性热膨胀有意引入裂纹是避免灾难性热震破坏的有效途径。</p>
+<div class="eq">当前气孔率 p = ${f2(p)}:E(p)/E₀ ≈ ${Er.toFixed(2)},σ(p)/σ₀ ≈ ${sr.toFixed(2)}(经验关系,示意):R ∝ σ/E → ×${Rs.toFixed(2)},R⁗ ∝ E/σ² → ×${Rd.toFixed(2)}</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, dc = +P.dc11, d2 = dc * P.k11, r = +P.dr11, ax = axes(g, W, H, { x0: 0, x1: 900, y0: 0, y1: 1.1, xl: 'ΔT / K', yl: '残余强度 σ/σ₀' }), fn = d => d < dc ? 1 : d < d2 ? r : r * Math.pow(d2 / d, 1.2); poly(g, [[ax.X(0), ax.Y(1)], [ax.X(dc), ax.Y(1)], [ax.X(dc), ax.Y(r)], [ax.X(d2), ax.Y(r)]], C.accent, 3); curve(g, d => fn(d), d2, 900, ax.X, ax.Y, C.accent, 3, [], 60); ln(g, ax.X(dc), ax.Y(0), ax.X(dc), ax.Y(1.1), C.gap, 1.3, [4, 3]); ln(g, ax.X(d2), ax.Y(0), ax.X(d2), ax.Y(1.1), C.gap, 1.3, [4, 3]); txt(g, 'ΔT_c', ax.X(dc), ax.Y(0.05), C.gap, 12, 'center', 'bottom', 700); txt(g, 'ΔT₂', ax.X(d2), ax.Y(0.05), C.gap, 12, 'center', 'bottom', 700); txt(g, '动力扩展(瞬降)', ax.X(dc) + 6, ax.Y((1 + r) / 2), C.ink, 12, 'left'); txt(g, '稳定', ax.X((dc + d2) / 2), ax.Y(r) - 10, C.ink, 12, 'center', 'bottom'); txt(g, '准静态', ax.X(d2 + 120), ax.Y(r) + 24, C.ink, 12, 'center'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 0.4, y0: 0, y1: 3.2, xl: '气孔率 p', yl: '相对因子' }), Er = p => 1 - 1.9 * p + 0.9 * p * p, sr = p => Math.exp(-4.5 * p); curve(g, p => sr(p) / Er(p), 0, 0.4, ax.X, ax.Y, C.accent, 2.8); curve(g, p => Er(p) / (sr(p) * sr(p)), 0, 0.4, ax.X, ax.Y, C.gap, 2.8); ln(g, ax.X(0), ax.Y(1), ax.X(0.4), ax.Y(1), C.muted, 1, [4, 3]); txt(g, 'R ∝ σ/E(断裂)', ax.X(0.39), ax.Y(sr(0.39) / Er(0.39)) - 10, C.accent, 12, 'right', 'middle', 700); txt(g, 'R⁗ ∝ E/σ²(损伤)', ax.X(0.39), ax.Y(Math.min(3.1, Er(0.39) / (sr(0.39) ** 2))) + 14, C.gap, 12, 'right', 'middle', 700); dot(g, ax.X(P.p11), ax.Y(sr(P.p11) / Er(P.p11)), 6, C.ink); dot(g, ax.X(P.p11), ax.Y(Er(P.p11) / (sr(P.p11) ** 2)), 6, C.ink); }
+});
+
+/* ===================== ⑫ 熔点与晶格能 ===================== */
+const NAC = [['NaF', 2.31, 1, 7, 890, 1265], ['NaCl', 2.82, 1, 9, 764, 1074], ['NaBr', 2.89, 1, 9.5, 731, 1020], ['NaI', 3.32, 1, 10.5, 686, 935], ['MgO', 2.10, 2, 7, 3920, 3073], ['CaO', 2.40, 2, 8, 3475, 2843], ['SrO', 2.57, 2, 9, 3200, 2703], ['BaO', 2.76, 2, 9.5, 3035, 2196], ['ScN', 2.20, 3, 9, 8780, 2923], ['TiC', 2.16, 4, 9, 16700, 3413]];
+const born = (r0, z, n, A = 1.7476) => 6.022e23 * A * z * 2.307e-28 / (r0 * 1e-10) * (1 - 1 / n) / 1000;
+STEPS.push({ tab: ['⑫ 熔点与晶格能', 'Born–Landé · 表 4.8'], aT: '晶格能随离子间距 r₀ 的变化(NaCl 型,A = 1.7476)', aS: '曲线 = 玻恩–朗德公式(z₁z₂ = 1、4、9、16);点 = 书中表 4.8 的结合能(圆)与本页按公式算的(×)', bT: '熔点与结合能:同结构类型大体随晶格能升高', bS: '点 = 表 4.8 数据;红点 = 当前所选;注意熔点是固→液的温度,所需能量远小于晶格能,所以不严格成比例',
+  enter() { P.c12 = 1; P.rm12 = 1; syncCtl(); },
+  ctl: [['c12', '化合物', 0, 9, 1, v => NAC[v][0]], ['rm12', '离子间距 r₀ 乘数', 0.8, 1.2, 0.01, f2]],
+  lesson() { const c = NAC[P.c12], U = born(c[1] * P.rm12, c[2] * c[2], c[3]), U0 = born(c[1], c[2] * c[2], c[3]); return `<h3>⑫ 晶体的熔点与结合能(4.5.1)</h3>
+<p>一个大气压下晶体从固态熔化为液态的温度称${T('熔点')}。只有晶体有确定熔点;非晶态(玻璃)渐渐熔化,多相陶瓷因晶体熔点不同加上玻璃相也无确定熔点。熔化本质:温度升高,质点热运动加剧、热缺陷浓度增大;到熔点时强烈热运动克服质点间相互作用约束,质点脱离平衡位置,严格的点阵结构被破坏,晶体失去固定几何外形而熔化。熔点与质点间结合力的性质和大小有关:离子晶体和共价晶体键力强,熔点很少低于 473 K;分子晶体几乎没有超过 573 K 的。耐高温材料用得较多的氧化物多属离子晶体。</p>
+<p>离子晶体的结合能(${T('晶格能')})可由玻恩–哈伯热化学循环测定,电子亲和能不易精确测量,常以数值上与之相等的互作用势能计算。1 mol 二元离子化合物:</p>
+<div class="eq">U = N A z₁z₂ e²/(4πε₀ r₀) · (1 − 1/n)  (4.81)   N 阿伏伽德罗常数,z₁、z₂ 电价,r₀ 离子平衡间距,n 玻恩指数,A 马德隆常数</div>
+<p>由此:同一结构类型中,离子电价越高、离子间距越小,晶格能越大,熔点越高;同时硬度大、膨胀系数小(表 4.8)。式 (4.81) 没有考虑极化作用并忽略表面能、范德华力和晶格零点能,是近似的,极化强时偏差较大:BeO 极化作用强,虽然 Be 半径比 Mg 小,BeO 熔点却比 MgO 低。晶格能是把质点变成气体所需的能量,熔点是固→液的转变温度,所以熔化所需能量在数值上比晶格能小,熔点变化规律并不严格与晶格能一致;结构类型相同时大体上熔点随晶格能增大而升高。</p>
+<div class="eq">当前 ${c[0]}:r₀ = ${(c[1] * P.rm12).toFixed(2)} Å(书:${c[1]}),z₁z₂ = ${c[2] * c[2]},n = ${c[3]} → U = ${U.toFixed(0)} kJ/mol(r₀ 不变时 ${U0.toFixed(0)};表 4.8:${c[4]});熔点 ${c[5]} K
+计算与书中数值相差 ${((U0 / c[4] - 1) * 100).toFixed(1)}%(n 为常用取值,TiC 的 r₀ 在扫描件上缺失,取 2.16 Å 文献值)</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 1.8, x1: 3.6, y0: 0, y1: 18000, xl: 'r₀ / Å', yl: 'U / (kJ/mol)' }); [[1, 'z₁z₂=1', C.c3], [4, '4', C.c2], [9, '9', C.accent], [16, '16', C.gap]].forEach(([zz, nm, col]) => { curve(g, r => born(r, zz, 9), 1.8, 3.6, ax.X, ax.Y, col, 1.8, [], 60); txt(g, nm, ax.X(3.58), ax.Y(born(3.58, zz, 9)) - 8, col, 11.5, 'right'); }); NAC.forEach((c, i) => { dot(g, ax.X(c[1]), ax.Y(c[4]), i === P.c12 ? 7 : 4.5, i === P.c12 ? C.ink : C.muted); const U = born(c[1], c[2] * c[2], c[3]); g.strokeStyle = C.gap; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ax.X(c[1]) - 4, ax.Y(U) - 4); g.lineTo(ax.X(c[1]) + 4, ax.Y(U) + 4); g.moveTo(ax.X(c[1]) + 4, ax.Y(U) - 4); g.lineTo(ax.X(c[1]) - 4, ax.Y(U) + 4); g.stroke(); }); const c = NAC[P.c12]; txt(g, c[0], ax.X(c[1] * P.rm12) + 10, ax.Y(born(c[1] * P.rm12, c[2] * c[2], c[3])) - 10, C.ink, 13, 'left', 'middle', 700); dot(g, ax.X(c[1] * P.rm12), ax.Y(born(c[1] * P.rm12, c[2] * c[2], c[3])), 5, C.gap); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 17000, y0: 500, y1: 3800, xl: '结合能 / (kJ/mol)', yl: '熔点 / K' }); NAC.forEach((c, i) => { dot(g, ax.X(c[4]), ax.Y(c[5]), i === P.c12 ? 8 : 5, i === P.c12 ? C.gap : C.accent); txt(g, c[0], ax.X(c[4]) + 8, ax.Y(c[5]) - 8, i === P.c12 ? C.gap : C.muted, 11.5, 'left', 'middle', i === P.c12 ? 700 : 500); }); txt(g, '钠卤化物(z=1)熔点 900–1300 K;氧化物(z=2)2200–3100 K', W / 2, 24, C.muted, 12, 'center'); }
+});
+
+/* ===================== ⑬ 间隙相、升华与分解 ===================== */
+const MET = [['Ti', 1.45], ['Zr', 1.60], ['Hf', 1.59], ['V', 1.31], ['Nb', 1.43], ['Ta', 1.43], ['Mo', 1.36], ['W', 1.37]], NONM = [['N', 0.72], ['C', 0.77], ['B', 0.98]];
+STEPS.push({ tab: ['⑬ 间隙相、升华与分解', 'r_X/r_M 判据'], aT: '金属原子密堆积中的空隙:四面体、八面体与“撑开”', aS: '大圆 = 金属原子(密堆积);小圆 = 非金属原子;比值 r_X/r_M 超过 0.414 填不进四面体隙,超过 0.597 密堆积被撑开(复杂填隙结构)', bT: '当前 r_X/r_M 与判据区间', bS: '< 0.41 四面体隙;0.41–0.597 八面体隙(简单填隙结构);> 0.597 复杂填隙结构,晶格畸变',
+  enter() { P.me13 = 0; P.nm13 = 1; syncCtl(); },
+  ctl: [['me13', '金属 M', 0, 7, 1, v => MET[v][0]], ['nm13', '非金属 X', 0, 2, 1, v => NONM[v][0]]],
+  lesson() { const mm = MET[P.me13], nn = NONM[P.nm13], r = nn[1] / mm[1], ty = r < 0.41 ? '四面体空隙(简单填隙结构)' : r < 0.597 ? '八面体空隙(简单填隙结构,如 NaCl 型 TiC、TiN)' : '复杂填隙结构(金属原子被撑开、晶格畸变,如 TiB₂ 型)'; return `<h3>⑬ 间隙相的熔点与升华、分解(4.5.2–4.5.3)</h3>
+<p>常见耐高温材料除氧化物外还有碳、氮、硼的化合物,大多是<b>间隙结构</b>:金属质点为简单密堆积,非金属填充其空隙(八面体隙与四面体隙)。r_X/r_M &lt; 0.41 填入四面体隙;0.597 &gt; r_X/r_M &gt; 0.41 填入八面体隙;这种间隙结构不改变金属原来的密堆积,是简单填隙结构,称${T('间隙相')}。当 r_X/r_M &gt; 0.597 时,金属原子已不能维持紧密堆积,被非金属质点撑开而膨胀、晶格畸变,形成复杂填隙结构。</p>
+<p>具有填隙结构的晶体一般熔点和硬度都高,是重要的高温结构材料和超硬材料,同时保持明显的金属特性:金属光泽、能导电、延性较低、极低温下可能超导。一般认为间隙相中金属原子之间仍存在金属键,金属与非金属间的结合力性质至今不十分清楚。过渡金属的氮化物、碳化物、硼化物中:N 原子半径小(0.72 Å)大多形成简单填隙结构;C(约 0.77 Å)有的简单、有的复杂;B 较大(0.98 Å)一般形成复杂结构,金属与非金属原子数之比可以是整数,也可以是复杂填隙固溶体。</p>
+<div class="eq">当前 ${mm[0]}(r_M ≈ ${mm[1]} Å)+ ${nn[0]}(r_X = ${nn[1]} Å):r_X/r_M = ${f2(nn[1] / mm[1])} → ${ty}</div>
+<p style="font-size:12.5px;color:var(--muted)">说明:各金属的金属半径是我按常用值取的参考数,书中没有给;书中表 4.10 的 HfC、TaC、ZrC、TiC、TiN、TiB₂ 等熔点(多在 3000–4200 K,TaC、HfC 最高)在扫描件上表头错位,这里不作表格。</p>
+<h3>${T('升华')}与分解</h3>
+<p>大多数高温材料蒸气压很小(Al₂O₃ 接近熔点时只有 10⁻² Pa),常压下稳定不气化。大多数晶体相图中三相点饱和蒸气压低于常压,所以常压加热先在熔点熔化,再在更高的沸点气化。但有些材料三相点的饱和蒸气压高于常压,常压下没有熔点,只有升华温度:石墨三相点约 100 个大气压和 4000 K,常压下约 3323 K 升华,只有高于 100 个大气压才能熔成液态。升华温度与熔点一样与晶格能有关,晶格能高升华温度也高。</p>
+<p>有些材料常压下没有明显升华,但蒸气压随温度升高显著增大,高温使用时严重挥发,限制使用温度和寿命:MgO 熔点高达 2650 ℃,但真空下不宜在超过 1873–1973 K 使用。另有些材料加热中未经熔化就<b>分解</b>(如粘土矿物),分解产物全部或部分仍为固体,所以也无熔点;碳化物、氮化物易被氧化,必须在保护气氛下才能测熔点。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, mm = MET[P.me13], nn = NONM[P.nm13], r = nn[1] / mm[1], cx = W / 2, cy = H / 2, R0 = Math.min(W, H) * 0.2, dx = R0 * 2 * (r > 0.414 ? 1 + Math.max(0, (r - 0.414)) * 0.9 : 1), pts = [[cx - dx / 2, cy + R0 * 0.8], [cx + dx / 2, cy + R0 * 0.8], [cx, cy + R0 * 0.8 - dx * 0.866], [cx - dx, cy + R0 * 0.8 - dx * 0.866], [cx + dx, cy + R0 * 0.8 - dx * 0.866], [cx - dx * 1.5, cy + R0 * 0.8], [cx + dx * 1.5, cy + R0 * 0.8]]; pts.forEach(([x, y]) => dot(g, x, y, R0, alpha(C.c2, 0.55))); const hc = [cx, cy + R0 * 0.8 - dx * 0.289]; dot(g, hc[0], hc[1], clamp(R0 * r, 4, R0 * 1.6), r > 0.597 ? C.gap : (r > 0.414 ? C.accent : C.c3)); txt(g, 'M', cx - dx / 2, cy + R0 * 0.8, C.ink, 14, 'center', 'middle', 700); txt(g, 'X', hc[0], hc[1], '#fff', 13, 'center', 'middle', 700); txt(g, `r_X/r_M = ${f2(r)}`, W / 2, 28, C.ink, 15, 'center', 'middle', 700); txt(g, r < 0.414 ? '三角隙(示意:四面体隙的截面)' : r < 0.597 ? '八面体隙:金属原子仍密堆积' : '金属原子被撑开,晶格畸变', W / 2, H - 18, r > 0.597 ? C.gap : C.accent, 13, 'center', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, mm = MET[P.me13], nn = NONM[P.nm13], r = nn[1] / mm[1], x0 = 40, x1 = W - 40, X = v => x0 + (x1 - x0) * v / 1.0, y = H * 0.45; [[0, 0.414, C.c3, '四面体隙'], [0.414, 0.597, C.accent, '八面体隙'], [0.597, 1, C.gap, '复杂填隙']].forEach(([a, b, col, nm]) => { g.fillStyle = alpha(col, 0.3); g.fillRect(X(a), y - 20, X(b) - X(a), 40); txt(g, nm, (X(a) + X(b)) / 2, y + 36, col, 12.5, 'center', 'top', 700); }); [0.414, 0.597].forEach(v => { ln(g, X(v), y - 30, X(v), y + 30, C.ink, 1.4); txt(g, String(v), X(v), y - 34, C.ink, 12, 'center', 'bottom'); }); NONM.forEach(n => MET.forEach(m => dot(g, X(clamp(n[1] / m[1], 0, 1)), y, 2.4, alpha(C.muted, 0.7)))); dot(g, X(clamp(r, 0, 1)), y, 8, C.ink); txt(g, `${mm[0]}${nn[0]}:${f2(r)}`, X(clamp(r, 0, 1)), y - 54, C.ink, 13, 'center', 'bottom', 700); txt(g, '灰点 = 其他 M / X 组合', W / 2, H - 14, C.muted, 11.5, 'center'); }
+});
+
+/* ================= 框架 ================= */
+let cur = 0;
+$('tabs').innerHTML = STEPS.map((s, i) => `<button class="tab" data-s="${i}" aria-pressed="${i === 0}">${s.tab[0]}<small>${s.tab[1]}</small></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(+b.dataset.s); });
+function setStep(i) {
+  cur = i; const s = STEPS[i];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
+  $('aTitle').textContent = s.aT; $('aSub').textContent = s.aS; $('bTitle').textContent = s.bT; $('bSub').textContent = s.bS;
+  if (typeof refreshLesson === 'function') refreshLesson(); else $('lesson').innerHTML = s.lesson(); if (typeof buildOps === 'function') buildOps(); if (s.enter) s.enter.call(s);
+  $('ctl').innerHTML = (s.ctl || []).map(([k, l, mn, mx, st]) => `<div class="field"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" data-k="${k}" type="range" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+  $('btns').innerHTML = (s.btn || []).map(([l], j) => `<button class="btn" data-b="${j}">${l}</button>`).join('');
+  $('read').hidden = true;
+  syncCtl();
+}
+$('ctl').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; if (k === 'a' || k === 'xi') getJ(); P.wanAuto = false; P.siAuto = false; if (k === 'pathS') P.playing = false; syncCtl(); });
+$('btns').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; STEPS[cur].btn[+b.dataset.b][1](); });
+function syncCtl(quiet) { (STEPS[cur].ctl || []).forEach(([k, , , , , f]) => { const el = $('c_' + k); if (!el) return; if (!quiet || document.activeElement !== el) el.value = P[k]; $('o_' + k).textContent = f(P[k]); }); }
+$('cvA').addEventListener('click', e => { const s = STEPS[cur]; if (!s.click) return; const r = e.currentTarget.getBoundingClientRect(); s.click.call(s, e.clientX - r.left, e.clientY - r.top); });
+
+{ const c = $('cvA'); let dn = false;
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const s = STEPS[cur]; if (!s.drag) return; dn = true; c.setPointerCapture(e.pointerId); s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointermove', e => { const s = STEPS[cur]; c.style.cursor = s.drag ? 'crosshair' : 'default'; if (dn && s.drag) s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointerup', () => dn = false); c.addEventListener('pointercancel', () => dn = false); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; P.t += dt;
+  const s = STEPS[cur]; if (s.tick) s.tick.call(s, dt);
+  if (cvs.cvA.w) s.drawA.call(s, begin('cvA')); if (cvs.cvB.w) s.drawB.call(s, begin('cvB'));
+  requestAnimationFrame(frame);
+}
+const themeRefresh = () => readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRefresh);
+new MutationObserver(themeRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors(); setStep(0); requestAnimationFrame(frame);
+
+var refreshLesson = function () { $('lesson').innerHTML = STEPS[cur].lesson(); };
+$('ctl').addEventListener('input', e => { if (e.target.dataset.k) refreshLesson(); });
+window.sim = { P, STEPS, setStep, lamC, lamR, lamG, peakStar, peakInterp, born, Rf };
+})();
+</script>
+
+</body>
+</html>
